@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The gun library's static data, parsed from the three resource texts that are also sent to the players.
+ * The referee loads the original decimal resources. ReferenceTables encodes the numeric tables losslessly.
  * The referee computes with exactly the doubles the players parse.
  *
  * <ul>
@@ -26,7 +26,7 @@ public final class GunData {
     public static final String BALLISTICS = "gun_ballistics.txt", DISPERSION = "gun_dispersion.txt",
         SHIPS = "gun_ships.txt";
 
-    /** The texts as loaded (send them to the players verbatim). */
+    /** The original texts, before the reference block is encoded. */
     public final String ballisticsText, dispersionText, shipsText;
     private final GunShip[] ships;
     private final Map<String, GunShip> byName = new HashMap<>();

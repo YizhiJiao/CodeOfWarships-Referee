@@ -3,6 +3,15 @@
 This is the Java referee for the four leagues of [Code of Warships](https://www.codingame.com/contribute/view/1596699f16b9ce08bca97c3f3eee2db6622ebe) on CodinGame.
 It includes the rules, game data and replay viewer. Player strategies and league opponents are excluded.
 
+## Updating an existing bot
+
+The compact input changes how you **read** the game. Your commands and the rules stay the same. If you used the old starter, save your decision code before generating a fresh input loop.
+
+- After `shipsPerPlayer`, read `referenceLineCount` and consume that many lines. A basic bot can skip the entire block.
+- Read `turn myScore oppScore shipCount`, then the zone rows and `shipCount` ship rows. Both fleets now use `shipId shipType x y hx hy u v r hp visible`. Your ships come first.
+- Read `detailCount` and consume that many lines. Use the first word to select the records you need. Rebuild the lists each turn. An absent `EFFECT` row means all six timers are zero.
+- If you use a simulator, the [reference decoder](docs/Simulation-Reference.md#python-3-decoder) restores the original numeric tables without losing precision.
+
 ## Guides
 
 - [Your first turn](docs/Tutorial.md) includes a complete Python 3 example.

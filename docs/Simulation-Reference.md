@@ -12,20 +12,28 @@ import cow.sim.Game;
 import java.util.List;
 
 class Trace {
+    static void printFirstShip(Game game) {
+        var lines = game.turnLines(0);
+        System.out.println(lines.get(4));
+        for (String line : lines) {
+            if (line.startsWith("OWN 0 ")) System.out.println(line);
+        }
+    }
+
     public static void main(String[] args) {
         Game game = new Game(7L, 1);
-        System.out.println(game.turnLines(0).get(4));
+        printFirstShip(game);
         for (int side = 0; side < 2; side++) {
             var orders = List.of("4 0", "4 0", "4 0");
             game.setCommands(side, Command.parseAll(orders, 3));
         }
         game.step();
-        System.out.println(game.turnLines(0).get(4));
+        printFirstShip(game);
     }
 }
 ```
 
-This prints the first friendly ship before and after a turn. Compare these columns first.
+This prints the first friendly ship and its `OWN` detail before and after a turn. The header and three zone rows put the first ship at index 4. In the comparison below, `power` comes from the `OWN` line. The other ship values come from the basic row. The input may omit trailing decimal zeros.
 
 | Completed turns | x | y | hx | hy | u | power |
 |---|---:|---:|---:|---:|---:|---:|
@@ -38,17 +46,90 @@ A full replay needs the original setup and both command streams. In Wood 2 and W
 
 ## Initialization data
 
-Use the map and tables supplied at initialization. For the four counted blocks, the outer count always measures **lines**, including any internal headers.
+Read `referenceLineCount` immediately after `shipsPerPlayer`. The next `referenceLineCount` physical lines contain four blocks. Each block starts with its own line count. The outer count includes all four count lines. Each inner count excludes its own count line and includes every header in the block. The first turn follows immediately.
+
+The first two blocks are plain text. The last two carry losslessly encoded integers. The linked data files give the original decimal values for checking a decoder.
 
 1. **Constants**. [Game.gameLine](../src/main/java/cow/sim/Game.java) prefixes [ship_constants.txt](../src/main/resources/data/ship_constants.txt) with a `game` row. Its fields are turn limit, seconds per turn, substeps per turn, seconds per substep, starting score, winning score, zone income, sink bonus, loss penalty, capture threshold and three per-ship progress increments. Then read `ram` (closing threshold and reference speed), `torpedo` (speed, range, nominal damage, arming time, detection distance, flood factor) and `fan` (spread, count, cosine/sine pairs). Each `ship` record supplies a gear array indexed by `gear + 1`, the motion vector below, reloads, concealment and status parameters. See [StaticData](../src/main/java/cow/sim/StaticData.java) for the keyed fields and timer conversions.
 2. **Ship geometry**. [gun_ships.txt](../src/main/resources/data/gun_ships.txt) starts with a type count. For each type, `hull` supplies both ellipse semi-axes, deck height and finder height. The remaining keyed records define the damage model, dispersion and mount geometry. After `mounts n`, read `n` rows of `kind forward rest barrels arcCos arcSin q count` followed on the same line by `count` pairs of sector type and cosine. Number the `G` and `T` records separately from zero.
-3. **Samples**. [gun_dispersion.txt](../src/main/resources/data/gun_dispersion.txt) starts with a type count. Each type header gives a pair count. Expand each pair `(a,b)` in this order to obtain 256 samples per type.
+3. **Samples**. [gun_dispersion.txt](../src/main/resources/data/gun_dispersion.txt) starts with a type count. A `type n` header introduces `n` pairs. Divide each transmitted integer by 1,000,000. Expand each pair `(a,b)` in this order to obtain 256 samples per type.
 
    ```text
    (a,b) (-a,b) (a,-b) (-a,-b) (b,a) (-b,a) (b,-a) (-b,-a)
    ```
 
-4. **Lookup tables**. [gun_ballistics.txt](../src/main/resources/data/gun_ballistics.txt) starts with a table count. Each `type ammo n` header precedes `n` rows of distance, time, launch tangent, fall tangent, height coefficient and an extra penetration column for AP. [BallisticTable](../src/main/java/cow/sim/gun/BallisticTable.java) interpolates linearly in distance and clamps values at the endpoints.
+4. **Lookup tables**. [gun_ballistics.txt](../src/main/resources/data/gun_ballistics.txt) starts with a table count. Each `type ammo n` header precedes `n` logical records of distance, time, launch tangent, fall tangent, height coefficient and an extra penetration column for AP. [BallisticTable](../src/main/java/cow/sim/gun/BallisticTable.java) interpolates linearly in distance and clamps values at the endpoints.
+
+### Decoding the two integer blocks
+
+A physical line can hold several records. Read each block into a separate list of lines **before** splitting it into tokens. Then use the header counts to iterate through records. For example, a sample header of `BB 32` consumes the next 64 integers, regardless of wrapping.
+
+For each lookup table, the encoder scales the original columns by `100`, `1000000`, `100000000`, `100000000`, `1000` and, for AP only, `100`. It takes four successive differences down each column, retaining the first value on each pass. Undo this with four cumulative sums per column. Reset all sums at each `type ammo n` header. Use signed integers throughout and divide only after the fourth sum.
+
+For a small check, the scaled sequence `[5, 7, 10]` transmits as `[5, -13, 12]`. Four prefix sums restore `[5, 7, 10]`. Treating every physical line as a fresh table would reset the sums too often.
+
+### Python 3 decoder
+
+Call `read_reference(read)` once with `read = sys.stdin.readline` just after reading `shipsPerPlayer`. This replaces the tutorial's single `skip_block()` for the reference data. It returns two lists of text lines, the unexpanded sample pairs by ship type and the decoded tables by `(ship_type, ammo)`.
+
+```python
+def read_reference(read):
+    lines = iter([read().strip() for _ in range(int(read()))])
+
+    def block():
+        count = int(next(lines))
+        return [next(lines) for _ in range(count)]
+
+    constants = block()
+    geometry = block()
+
+    data = iter(" ".join(block()).split())
+    samples = {}
+    for _ in range(int(next(data))):
+        kind, n = next(data), int(next(data))
+        samples[kind] = [(int(next(data)) / 10**6, int(next(data)) / 10**6)
+                         for _ in range(n)]
+
+    data = iter(" ".join(block()).split())
+    tables = {}
+    for _ in range(int(next(data))):
+        kind, ammo, n = next(data), next(data), int(next(data))
+        scales = [100, 10**6, 10**8, 10**8, 1000]
+        if ammo == "AP":
+            scales.append(100)
+        sums = [[0] * 4 for _ in scales]
+        rows = []
+        for _ in range(n):
+            row = []
+            for scale, column in zip(scales, sums):
+                value = int(next(data))
+                for i in range(4):
+                    column[i] += value
+                    value = column[i]
+                row.append(value / scale)
+            rows.append(row)
+        tables[kind, ammo] = rows
+    return constants, geometry, samples, tables
+```
+
+With the supplied tables, `samples["BB"][0]` is `(0.075469, 0.039810)`. The first two values of `tables["BB", "AP"][1]` are `300.00` and `0.143630`.
+
+### Reassembling a turn
+
+The turn header is `turn myScore oppScore shipCount`. Read `zoneCount` zone rows, then `shipCount` basic rows with fields `shipId shipType x y hx hy u v r hp visible`. The friendly fleet comes first, followed by the enemy fleet. Read the next line as `detailCount`, then read that many tagged records. Join ship details to the basic rows by ship ID. For an exact predictor, read decimal tokens directly as 64-bit doubles, even if the generated starter uses single precision. Ship IDs are global, so player 1's first ship has ID 3 even though its row comes first.
+
+| Tag | Fields after the tag | How to apply it |
+|---|---|---|
+| `OWN` | `id rudder power capture gear rudderGear detected bloom` | Friendly controls and exposure. Read `detected` here to learn whether the opponent sees this ship. |
+| `ENEMY` | `id rudder power capture` | Use the same observation time as the corresponding basic row. |
+| `EFFECT` | `id fire0 fire1 fire2 fire3 flood0 flood1` | Remaining seconds for each slot on either fleet. Missing means all six are zero. |
+| `STATUS` | `id fireAcc floodAcc dcpCharges dcpActive dcpCooldown healCharges healActive healCooldown healPool hydroCharges hydroActive hydroCooldown` | Friendly accumulators, consumables and repair pool. Missing in Wood 4. |
+| `TURRET` | `id (dx dy reload ammo) × 3` | One row for each friendly ship. The three groups correspond to indices 0, 1, 2. |
+| `LAUNCHER` | `id (dx dy reload) × 2` | One row for the friendly destroyer from Wood 3 onward. The two groups correspond to indices 0, 1. |
+| `SALVO` | `owner shipId turret ammo originX originY aimX aimY substepsLeft` | Preserve the order of these rows. |
+| `TORPEDO` | `id owner x y dx dy age` | The ID is an object ID. Age is in ticks. |
+
+Rebuild the detail lists each turn. Clear all effect slots and status fields before applying new rows. Otherwise an omitted `EFFECT` row can leave a fire burning in your model after it has expired. Use seconds for active times and bloom, turns for cooldowns and reloads, and a charge count of `-1` for unlimited uses. In object records, `owner` is relative to you (`1` friendly, `-1` opposing).
 
 ### Reproducing a map from a seed
 

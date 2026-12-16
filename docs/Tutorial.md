@@ -20,18 +20,27 @@ Watch the first few turns in the replay. The battleship goes straight, the cruis
 
 At the start, save each zone's `zoneX`, `zoneY` and `zoneRadius` under its `zoneId`. Zones A, B and C have IDs `0`, `1` and `2`. B is in the middle.
 
-**Read every line, even when you discard its contents.** Each of the four data blocks after `shipsPerPlayer` starts with its own line count. Read that count and consume exactly that many lines. The next line after the last block is already the first turn.
+**Read every line, even when you discard its contents.** There are two shortcuts for this bot.
 
-On each turn, split each `ownShip` string on whitespace. Here are the zero-based indices this bot uses.
+- **Once, after the map.** Read `shipsPerPlayer`, then read `referenceLineCount` and skip exactly that many lines of simulation data.
+- **Every turn.** Read `turn myScore oppScore shipCount` and one progress line for each zone. Read `shipCount` ship lines. Then read `detailCount` and skip that many lines. You can now send your orders.
+
+The first `shipsPerPlayer` ship lines are yours. The rest belong to the opponent. Every ship uses the same 11 fields in every league.
+
+```text
+shipId shipType x y hx hy u v r hp visible
+```
+
+Here are the zero-based indices this bot uses.
 
 | Index | Field | Use |
 | --- | --- | --- |
 | 2, 3 | `x`, `y` | Ship centre in metres |
 | 4, 5 | `hx`, `hy` | Unit vector pointing forward |
 | 8 | `r` | Clockwise rotation in radians per second |
-| 11 | `hp` | A sunk ship still needs an output line |
+| 9 | `hp` | A sunk ship still needs an output line |
 
-If you later use `enemyShip`, remember that field 2 is `visible`. The enemy position therefore starts at field 3.
+If you later track the opponent, check field 10 (`visible`). A zero means the enemy data comes from the last sighting or the starting position.
 
 ## 3. Give each ship a destination
 
@@ -56,7 +65,7 @@ def skip_block():
 
 
 def steer(row, zone):
-    if float(row[11]) <= 0:
+    if float(row[9]) <= 0:
         return "0 0"
 
     x, y, hx, hy = map(float, row[2:6])
@@ -76,28 +85,26 @@ def steer(row, zone):
 
 
 my_id, league, map_size = int(read()), int(read()), int(read())
+zone_count = int(read())
 zones = {}
-for _ in range(int(read())):
+for _ in range(zone_count):
     zone_id, x, y, radius = map(int, read().split())
     zones[zone_id] = (x, y, radius)
 
 skip_block()  # Islands
-ships = int(read())
-for _ in range(4):
-    skip_block()  # Initial data tables
+ships_per_player = int(read())
+skip_block()  # Reference data, once per game
 
 while True:
-    scores = read()
-    if not scores:
+    header = read()
+    if not header:
         break
-    turn, my_score, their_score = map(int, scores.split())
-    for _ in zones:
+    turn, my_score, their_score, ship_count = map(int, header.split())
+    for _ in range(zone_count):
         read()  # Zone ownership and capture progress
-    fleet = [read().split() for _ in range(ships)]
-    for _ in range(ships):
-        read()  # Enemy ships
-    for _ in range(4):
-        skip_block()  # Turrets, launchers, salvos, torpedoes
+    ships = [read().split() for _ in range(ship_count)]
+    fleet = ships[:ships_per_player]
+    skip_block()  # Details, once per turn
 
     if turn == 0:
         bx, by = map(float, fleet[0][2:4])
@@ -110,7 +117,7 @@ while True:
 
 ## 5. Check the replay
 
-- **The program times out before moving.** Check that you read the map only once. Each turn has exactly three zone rows, with no new count before them. The four blocks after the enemy ships each have a count, even when it is zero.
+- **The program times out before moving.** Check that you read the map only once. Each turn has exactly three zone rows, with no new count before them. After the last ship, read the detail count itself before skipping the details. Waiting for the next turn before printing your orders will stall the game.
 - **A ship sails through its zone.** The example orders a stop when the ship reaches 80% of the radius. Try slowing down sooner. A stop order takes time to take effect.
 - **A ship keeps turning past its destination.** The example allows for six seconds of rotation. Try a different value for each ship type. The steering and braking numbers in this bot are tuning choices.
 
@@ -121,7 +128,7 @@ For debugging, write to `sys.stderr`. Standard output must contain exactly three
 | League | Input value of `league` | Next experiment |
 | --- | --- | --- |
 | Wood 4 | 1 | Read zone ownership and redirect a ship after capture. |
-| Wood 3 | 2 | Track the cooldowns of your damage control and repair actions. |
+| Wood 3 | 2 | Read the `STATUS` lines in the detail block to track your cooldowns. |
 | Wood 2 | 3 | Record the last turn on which each enemy was visible. |
 | Wood 1 | 4 | Use the island polygons to plan a route around blocked paths. |
 

@@ -4,7 +4,6 @@ import cow.sim.geo.Geo;
 import cow.sim.geo.Island;
 import cow.sim.geo.IslandGen;
 import cow.sim.gun.Ammo;
-import cow.sim.gun.GunData;
 import cow.sim.gun.Salvo;
 import cow.sim.gun.SalvoResult;
 import cow.sim.gun.TargetPose;
@@ -307,11 +306,7 @@ public final class Game {
 
     // ------------------------------------------------------------------ protocol
 
-    /**
-     * Lines sent once, before the first turn's input: player id, league, map, zones, islands, fleet
-     * size, then four counted blocks of static data: constants (a "game" line and ship_constants.txt),
-     * gun_ships.txt, gun_dispersion.txt and gun_ballistics.txt, verbatim. The same in every league.
-     */
+    /** Map and fleet header followed by one skippable, counted reference block. */
     public List<String> initLines(int player) {
         List<String> out = new ArrayList<>();
         out.add(Integer.toString(player));
@@ -322,20 +317,8 @@ public final class Game {
         out.add(Integer.toString(islands.length));
         for (Island isl : islands) out.add(isl.toLine());
         out.add(Integer.toString(SHIPS_PER_PLAYER));
-        List<String> consts = new ArrayList<>();
-        consts.add(gameLine());
-        consts.addAll(StaticData.lines(StaticData.get().constantsText));
-        addBlock(out, consts);
-        GunData g = StaticData.get().guns;
-        addBlock(out, StaticData.lines(g.shipsText));
-        addBlock(out, StaticData.lines(g.dispersionText));
-        addBlock(out, StaticData.lines(g.ballisticsText));
+        ReferenceTables.append(out, gameLine());
         return out;
-    }
-
-    private static void addBlock(List<String> out, List<String> lines) {
-        out.add(Integer.toString(lines.size()));
-        out.addAll(lines);
     }
 
     /**
@@ -349,46 +332,99 @@ public final class Game {
     }
 
     /**
-     * Lines sent every turn: turn and scores; zones; own ships (full state); enemy ships;
-     * own turrets; own torpedo launchers (league 2+); every salvo in flight; visible torpedoes (league 2+).
-     * Every number is printed at the precision the referee keeps, so a player can simulate exactly.
+     * Both fleets share one short ship schema. All optional records follow a single line count.
+     * Build an enemy's base and detail rows from the same snapshot, even when an effect expired unseen.
      */
     public List<String> turnLines(int player) {
-        int opp = 1 - player;
         List<String> out = new ArrayList<>();
-        out.add(turn + " " + score[player] + " " + score[opp]);
+        out.add(turn + " " + score[player] + " " + score[1 - player] + " " + ships.length);
         for (Zone z : zones) {
             int owner = z.owner == Zone.NEUTRAL ? 0 : z.owner == player ? 1 : -1;
-            out.add(z.id + " " + owner + " " + z.progress(ships, player) + " " + z.progress(ships, opp));
+            out.add(z.id + " " + owner + " " + z.progress(ships, player) + " " + z.progress(ships, 1 - player));
         }
-        for (Ship s : ships) if (s.owner == player) out.add(ownShipLine(s));
-        // League 3+: a hidden enemy is printed with visible = 0 and its last known state.
-        for (Ship s : ships) if (s.owner == opp) out.add(enemyShipLine(s));
-        List<String> mounts = new ArrayList<>();
-        for (Ship s : ships) {
-            if (s.owner != player) continue;
-            for (int t = 0; t < Ship.TURRETS; t++)
-                mounts.add(s.id + " " + t + " " + mountState(s.turrets[t]) + " " + s.reload[t] + " " + s.ammo[t]);
-        }
-        addBlock(out, mounts);
-        mounts.clear();
-        if (league.torpedoes) {
-            for (Ship s : ships) {
-                if (s.owner != player) continue;
-                for (int l = 0; l < s.launchers.length; l++)
-                    mounts.add(s.id + " " + l + " " + mountState(s.launchers[l]) + " " + s.launcherReload[l]);
+        List<String> details = new ArrayList<>();
+        for (int team : new int[]{player, 1 - player}) {
+            for (int i = 0; i < SHIPS_PER_PLAYER; i++) {
+                appendShip(out, details, ship(team, i), team == player);
             }
         }
-        addBlock(out, mounts);
-        List<String> shellLines = new ArrayList<>();
-        for (Shell sh : shells) shellLines.add(shellLine(sh, player));
-        addBlock(out, shellLines);
-        // League 2: every torpedo is visible to both players. League 3+: the reader's own torpedoes and the opponent's
-        // spotted ones.
-        List<String> torpedoLines = new ArrayList<>();
-        for (Torpedo t : torpedoes) if (visibleTo(t, player)) torpedoLines.add(torpedoLine(t, player));
-        addBlock(out, torpedoLines);
+        // Stable mount indices are implicit in each row, including for sunk ships.
+        for (Ship s : ships) if (s.owner == player) {
+            StringBuilder row = new StringBuilder("TURRET ").append(s.id);
+            for (int t = 0; t < Ship.TURRETS; t++) {
+                row.append(' ').append(mountState(s.turrets[t])).append(' ').append(s.reload[t]).append(' ').append(s.ammo[t]);
+            }
+            details.add(row.toString());
+        }
+        if (league.torpedoes) {
+            for (Ship s : ships) if (s.owner == player && s.launchers.length > 0) {
+                StringBuilder row = new StringBuilder("LAUNCHER ").append(s.id);
+                for (int l = 0; l < s.launchers.length; l++) {
+                    row.append(' ').append(mountState(s.launchers[l])).append(' ').append(s.launcherReload[l]);
+                }
+                details.add(row.toString());
+            }
+        }
+        for (Shell sh : shells) details.add("SALVO " + shellLine(sh, player));
+        for (Torpedo t : torpedoes) if (visibleTo(t, player)) details.add("TORPEDO " + torpedoLine(t, player));
+        out.add(Integer.toString(details.size()));
+        out.addAll(details);
         return out;
+    }
+
+    private void appendShip(List<String> out, List<String> details, Ship s, boolean own) {
+        boolean visible = own || s.detected;
+        Sighting last = s.seen;
+        out.add(s.id + " " + s.type + " " + compact(visible ? s.x : last.x, Num.POS)
+            + " " + compact(visible ? s.y : last.y, Num.POS)
+            + " " + compact(visible ? s.hx : last.hx, Num.HEADING)
+            + " " + compact(visible ? s.hy : last.hy, Num.HEADING)
+            + " " + compact(visible ? s.u : last.u, Num.SPEED)
+            + " " + compact(visible ? s.v : last.v, Num.SPEED)
+            + " " + compact(visible ? s.r : last.r, Num.YAW_RATE)
+            + " " + compact(visible ? s.hp : last.hp, Num.HP) + (visible ? " 1" : " 0"));
+        String controls = s.id + " " + compact(visible ? s.rudder : last.rudder, Num.RUDDER)
+            + " " + compact(visible ? s.power : last.power, Num.POWER)
+            + " " + (visible ? captureOf(s) : last.capture);
+        if (own) {
+            details.add("OWN " + controls + " " + s.gear + " " + s.rudderGear + " "
+                + (s.detected ? 1 : 0) + " " + seconds(s.bloomTicks));
+        } else {
+            details.add("ENEMY " + controls);
+        }
+        int[] fires = visible ? s.fireTicks : last.fireTicks;
+        int[] floods = visible ? s.floodTicks : last.floodTicks;
+        if (active(fires) || active(floods)) {
+            StringBuilder row = new StringBuilder("EFFECT ").append(s.id);
+            for (int t : fires) row.append(' ').append(seconds(t));
+            for (int t : floods) row.append(' ').append(seconds(t));
+            details.add(row.toString());
+        }
+        if (own && league.consumables) {
+            StringBuilder row = new StringBuilder("STATUS ").append(s.id);
+            row.append(' ').append(compact(s.fireAcc, Num.ACCUMULATOR)).append(' ').append(compact(s.floodAcc, Num.ACCUMULATOR));
+            for (int k = 0; k < Ship.CONSUMABLES; k++) {
+                row.append(' ').append(s.consumableCharges[k]).append(' ').append(seconds(s.consumableActive[k])).append(' ')
+                    .append(s.consumableCooldown[k]);
+                if (k == Ship.HEAL) row.append(' ').append(compact(s.healPool, Num.HP));
+            }
+            details.add(row.toString());
+        }
+    }
+
+    private static boolean active(int[] ticks) {
+        for (int t : ticks) if (t > 0) return true;
+        return false;
+    }
+
+    // Retain the referee's rounding (including ties) without padding every field with zeroes.
+    private static String compact(double value, int decimals) {
+        String text = Num.fmt(value, decimals);
+        if (decimals == 0) return text;
+        int end = text.length();
+        while (text.charAt(end - 1) == '0') end--;
+        if (text.charAt(end - 1) == '.') end--;
+        return text.substring(0, end);
     }
 
     /** True if the player sees the torpedo: always before league 3; from league 3 its own, or a spotted one. */
@@ -398,71 +434,26 @@ public final class Game {
 
     /** torpedoId owner x y dx dy age (owner 1 = the reader's, -1 = the opponent's) */
     private static String torpedoLine(Torpedo t, int player) {
-        return t.id + " " + (t.owner == player ? 1 : -1) + " " + Num.fmt(t.x, Num.POS) + " " + Num.fmt(t.y, Num.POS) + " "
-            + Num.fmt(t.dx, Num.HEADING) + " " + Num.fmt(t.dy, Num.HEADING) + " " + t.age;
-    }
-
-    /**
-     * id type x y hx hy u v r rudder power hp capture gear rudderGear fire0..3 flood0..1 fireAcc floodAcc
-     * dcpCharges dcpActive dcpCooldown healCharges healActive healCooldown healPool hydroCharges hydroActive
-     * hydroCooldown detected bloom
-     */
-    private String ownShipLine(Ship s) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(s.id).append(' ').append(s.type).append(' ').append(motionState(s)).append(' ')
-            .append(Num.fmt(s.hp, Num.HP)).append(' ').append(captureOf(s)).append(' ').append(s.gear).append(' ')
-            .append(s.rudderGear);
-        for (int t : s.fireTicks) sb.append(' ').append(seconds(t));
-        for (int t : s.floodTicks) sb.append(' ').append(seconds(t));
-        sb.append(' ').append(Num.fmt(s.fireAcc, Num.ACCUMULATOR)).append(' ').append(Num.fmt(s.floodAcc, Num.ACCUMULATOR));
-        for (int k = 0; k < Ship.CONSUMABLES; k++) {
-            sb.append(' ').append(s.consumableCharges[k]).append(' ').append(seconds(s.consumableActive[k])).append(' ')
-                .append(s.consumableCooldown[k]);
-            if (k == Ship.HEAL) sb.append(' ').append(Num.fmt(s.healPool, Num.HP));
-        }
-        sb.append(' ').append(s.detected ? 1 : 0).append(' ').append(seconds(s.bloomTicks));
-        return sb.toString();
-    }
-
-    /**
-     * id type visible x y hx hy u v r rudder power hp capture fire0..3 flood0..1. Visible (always before league 3, and
-     * for a sunk ship): the current state. Hidden (league 3+): visible = 0 and the {@link Sighting} values, the state
-     * printed at the end of the last turn at which the enemy saw the ship (the starting state if never).
-     */
-    private String enemyShipLine(Ship s) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(s.id).append(' ').append(s.type).append(' ');
-        if (s.detected) {
-            sb.append(1).append(' ').append(motionState(s)).append(' ').append(Num.fmt(s.hp, Num.HP)).append(' ')
-                .append(captureOf(s));
-            for (int t : s.fireTicks) sb.append(' ').append(seconds(t));
-            for (int t : s.floodTicks) sb.append(' ').append(seconds(t));
-        } else {
-            Sighting k = s.seen;
-            sb.append(0).append(' ').append(motionState(k.x, k.y, k.hx, k.hy, k.u, k.v, k.r, k.rudder, k.power)).append(' ')
-                .append(Num.fmt(k.hp, Num.HP)).append(' ').append(k.capture);
-            for (int t : k.fireTicks) sb.append(' ').append(seconds(t));
-            for (int t : k.floodTicks) sb.append(' ').append(seconds(t));
-        }
-        return sb.toString();
+        return t.id + " " + (t.owner == player ? 1 : -1) + " " + compact(t.x, Num.POS) + " " + compact(t.y, Num.POS) + " "
+            + compact(t.dx, Num.HEADING) + " " + compact(t.dy, Num.HEADING) + " " + t.age;
     }
 
     /** owner shipId turret ammo originX originY aimX aimY substepsLeft (owner 1 = the reader's, -1 = the opponent's) */
     private static String shellLine(Shell sh, int player) {
         Salvo s = sh.salvo;
         return (sh.owner == player ? 1 : -1) + " " + sh.shipId + " " + sh.turret + " " + sh.ammo + " "
-            + Num.fmt(s.originX, Num.POS) + " " + Num.fmt(s.originY, Num.POS) + " " + Num.fmt(s.aimX, Num.POS) + " "
-            + Num.fmt(s.aimY, Num.POS) + " " + sh.substepsLeft;
+            + compact(s.originX, Num.POS) + " " + compact(s.originY, Num.POS) + " " + compact(s.aimX, Num.POS) + " "
+            + compact(s.aimY, Num.POS) + " " + sh.substepsLeft;
     }
 
     /** Mount direction in the ship frame, dx dy (1e-6). */
     private static String mountState(Turret t) {
-        return Num.fmt(t.dx, Num.HEADING) + " " + Num.fmt(t.dy, Num.HEADING);
+        return compact(t.dx, Num.HEADING) + " " + compact(t.dy, Num.HEADING);
     }
 
     /** Sub-steps of 0.1 s printed as seconds with one decimal (exact). */
     private static String seconds(int ticks) {
-        return Num.fmt(ticks / 10.0, Num.SECONDS);
+        return compact(ticks / 10.0, Num.SECONDS);
     }
 
     /**
