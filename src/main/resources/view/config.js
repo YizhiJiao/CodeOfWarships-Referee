@@ -1,3 +1,4 @@
+import { opening } from './opening.js';
 import { EndScreenModule } from './endscreen-module/EndScreenModule.js';
 import { CowModule, api } from './CowModule.js';
 
@@ -7,8 +8,7 @@ export const gameName = 'Code of Warships';
 export const stepByStepAnimateSpeed = null;
 export const overlayAlpha = 0.2;
 export const defaultOverSampling = 2;
-// Drawer.renderDefaultScene checks for undefined before accessing the demo sprite.
-export const demo = undefined;
+export const demo = opening;
 
 export const modules = [
 	CowModule,
