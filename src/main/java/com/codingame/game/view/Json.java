@@ -6,7 +6,7 @@ import java.math.RoundingMode;
 /**
  * Minimal compact JSON writer for the view data: no whitespace, deterministic number formatting, strings escaped
  * like Gson.
- * Gson re-serialises this text unchanged (CowViewModule hands it to the SDK through JsonParser), so the
+ * Gson reserializes this text unchanged (CowViewModule hands it to the SDK through JsonParser), so the
  * characters counted here are the characters the SDK counts against its view-data quota.
  */
 final class Json {
@@ -121,7 +121,7 @@ final class Json {
     /**
      * A JSON string escaped exactly as the SDK's Gson writes it back (JsonWriter without HTML escaping): quote, backslash,
      * the control characters (\t \b \n \r \f short, others as backslash-u) and U+2028 / U+2029; everything else as is.
-     * The SDK re-serialises the parsed data, so this keeps the characters (and the quota count) identical.
+     * The SDK reserializes the parsed data, so this keeps the characters (and the quota count) identical.
      */
     private void string(String s) {
         sb.append('"');
