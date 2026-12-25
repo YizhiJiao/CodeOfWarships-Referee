@@ -18,7 +18,7 @@ import java.util.List;
  * Game state and turn resolution, independent of the CodinGame SDK.
  *
  * <p>Map: a square of side 36, 42 or 48 km. Three zones lie along one diagonal or the
- * horizontal centre line. The fleets and islands are reflected across that line.
+ * horizontal center line. The fleets and islands are reflected across that line.
  *
  * <p>Scoring: start at 200; +2 per owned zone per turn; +60 per enemy ship sunk, -100 per own
  * ship lost. A player wins at 1000 points, when the opponent drops to 0 or below, or when the whole enemy
@@ -64,7 +64,7 @@ public final class Game {
     public static final double ZONE_RADIUS_SPACING_CAP = 0.45;
     /** Fraction of the side from the corner to the midpoint of the rear rank on each axis. */
     public static final double SPAWN_MARGIN = 0.25;
-    /** Separation of BB and CA, and the lead of DD over their midpoint (metres). */
+    /** Separation of BB and CA, and the lead of DD over their midpoint (meters). */
     public static final double SPAWN_GAP = 1_000;
 
     // Scoring.
@@ -157,7 +157,7 @@ public final class Game {
     public final int side;
     /** Slope of the zone line: +1 southwest, 0 south, -1 southeast for player 0. */
     public final int slope;
-    /** Distance from the middle zone to each outer zone along the mirror axis, metres (drawn per map, v1.1). */
+    /** Distance from the middle zone to each outer zone along the mirror axis, meters (drawn per map, v1.1). */
     public final double zoneSpacing;
     public final Zone[] zones;
     /** Islands (league 4; empty before). Island 2k + 1 is the mirror image of island 2k. */
@@ -233,7 +233,7 @@ public final class Game {
         zoneSpacing = spacing;
         double unit = slope == 0 ? 1.0 : Math.sqrt(0.5);
         int off = (int) Math.round(spacing * unit);
-        // Keep the actual centre distance inside the interval after metre rounding.
+        // Keep the actual center distance inside the interval after meter rounding.
         if (slope != 0) {
             off = Math.max(off, (int) Math.ceil(side * unit * ZONE_SPACING_MIN_PERMILLE / 1000));
             off = Math.min(off, (int) Math.floor(side * unit * ZONE_SPACING_MAX_PERMILLE / 1000));
@@ -458,7 +458,7 @@ public final class Game {
 
     /**
      * The ship's own capture progress (its contribution, {@link Zone#contribution}). After a turn a ship holds
-     * progress in at most one zone, the one its centre was in at the end of the turn ({@link #resolveZone}
+     * progress in at most one zone, the one its center was in at the end of the turn ({@link #resolveZone}
      * clears it everywhere else, and zones never overlap), so this is the sum over the zones.
      */
     public int captureOf(Ship s) {
@@ -547,7 +547,7 @@ public final class Game {
         }
         for (Zone z : zones) Arrays.fill(z.leftThisTurn, false);
 
-        // 2. t = 0: normalise, then fire orders and ammunition in ship id order.
+        // 2. t = 0: normalize, then fire orders and ammunition in ship id order.
         savePoses(0);
         for (Ship s : ships) s.beginTurn();
         for (Ship s : ships) if (s.alive && s.orders != null) startOfTurn(s);
@@ -705,7 +705,7 @@ public final class Game {
      * fire this turn restarts its reload; a turret that is reloading (or fired this turn) loads the new type.
      */
     private void switchAmmo(Ship s, int t, Ammo a, boolean firedNow) {
-        if (a == Ammo.AP && !league.armourPiercing) {
+        if (a == Ammo.AP && !league.armorPiercing) {
             note(s, "AMMO " + t + " AP", "AP shells are locked in league " + league.level, IGN_LOCKED);
             return;
         }
@@ -714,7 +714,7 @@ public final class Game {
         if (!firedNow && s.reload[t] == 0) s.reload[t] = s.spec.gunReloadTurns;
     }
 
-    /** Every mount with an aim point this turn makes one traverse step towards it, with the pose after the move. */
+    /** Every mount with an aim point this turn makes one traverse step toward it, with the pose after the move. */
     private void traverse(Ship s) {
         if (!s.alive || s.orders == null) return;
         Command c = s.orders;
@@ -734,7 +734,7 @@ public final class Game {
      * <ol>
      * <li>Rams: for each target t and each enemy a in id order whose hull overlaps t's, whose contact with t starts
      *     in this sub-step (the previous sub-step's overlap test, made before its push-apart, found no overlap; across
-     *     turns too) and whose closing speed along the centre line is above the ram threshold
+     *     turns too) and whose closing speed along the center line is above the ram threshold
      *     (a glancing contact can slide without ramming): dvx = vax - vtx, dvy = vay - vty, lx = xt - xa,
      *     ly = yt - ya, cn = dvx lx + dvy ly, ram if cn &gt; 0 and cn cn &gt; ram^2 (lx lx + ly ly) (world velocities
      *     vx = u hx - v hy, vy = u hy + v hx); dv2 = dvx dvx + dvy dvy,
@@ -772,7 +772,7 @@ public final class Game {
                     if (!overlap[a][t] || contact[a][t] || sa.owner == st.owner) continue;
                     double dvx = sa.velocityX() - st.velocityX(), dvy = sa.velocityY() - st.velocityY();
                     double dv2 = dvx * dvx + dvy * dvy;
-                    // Threshold on the closing speed along the centre line a -> t: contacts
+                    // Threshold on the closing speed along the center line a -> t: contacts
                     // slide now, so a scrape or a re-touch after the push-apart must not count as a new ram.
                     double lx = st.x - sa.x, ly = st.y - sa.y, cn = dvx * lx + dvy * ly;
                     if (!(cn > 0.0 && cn * cn > ram2 * (lx * lx + ly * ly))) continue;
@@ -804,7 +804,7 @@ public final class Game {
      * vx = u hx - v hy, vy = u hy + v hx: for every ship t overlapping s, own fleet first then the other fleet, each in
      * array order: dx = t.x - s.x, dy = t.y - s.y, d = sqrt(dx dx + dy dy); if d &gt; 0: nx = dx / d, ny = dy / d,
      * c = vx nx + vy ny, and if c &gt; 0: vx = vx - c nx, vy = vy - c ny. Then u = vx hx + vy hy, v = vy hx - vx hy
-     * (only for a ship with at least one overlap). Each ship uses only its own velocity and the centres, so the order
+     * (only for a ship with at least one overlap). Each ship uses only its own velocity and the centers, so the order
      * of the ships does not matter; mirror-exact.
      */
     private void slideContact(Ship s) {
@@ -846,7 +846,7 @@ public final class Game {
     }
 
     // Test the actual hulls, not the optional 2 cm separation margin.
-    // A printed pose must also be safe after beginTurn normalises its heading.
+    // A printed pose must also be safe after beginTurn normalizes its heading.
     private int conflicts(boolean printed) {
         int mask = 0;
         for (Ship s : ships) {
@@ -870,7 +870,7 @@ public final class Game {
         return mask;
     }
 
-    // slot >= 0: immediately before this substep. -1: round-end quantisation.
+    // slot >= 0: immediately before this substep. -1: round-end quantization.
     private void separateHulls(int slot) {
         boolean printed = slot < 0;
         int mask = 0;
@@ -1123,7 +1123,7 @@ public final class Game {
         }
     }
 
-    /** A ship whose centre is outside a zone after any sub-step loses its progress there. */
+    /** A ship whose center is outside a zone after any sub-step loses its progress there. */
     private void markZoneLeavers() {
         for (Zone z : zones) {
             for (Ship s : ships) if (s.alive && !z.contains(s)) z.leftThisTurn[s.id] = true;
@@ -1208,7 +1208,7 @@ public final class Game {
     }
 
     /**
-     * Use the ship centre before end-of-turn rounding to determine zone membership.
+     * Use the ship center before end-of-turn rounding to determine zone membership.
      * Leaving the zone at any sub-step resets progress, even if the ship returns this turn.
      */
     private void resolveZone(Zone z) {

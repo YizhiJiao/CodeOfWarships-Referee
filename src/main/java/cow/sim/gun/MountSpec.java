@@ -4,10 +4,10 @@ package cow.sim.gun;
  * Static data of one mount: a main turret ('G') or a torpedo launcher ('T'), one line of gun_ships.txt.
  *
  * <p>Ship frame: x forward along the keel, y to starboard; angles are positive clockwise on screen (from the bow
- * towards starboard), like the heading and the rudder. All mounts are on the centre line at x = forward.
+ * toward starboard), like the heading and the rudder. All mounts are on the center line at x = forward.
  *
  * <ul>
- * <li>rest: +1 if the mount rests towards the bow (yawDeg 0), -1 towards the stern (yawDeg 180). The rest
+ * <li>rest: +1 if the mount rests toward the bow (yawDeg 0), -1 toward the stern (yawDeg 180). The rest
  *     direction in the ship frame is (rest, 0); arcs and dead zones are relative to it.
  * <li>arc (horizSector, symmetric +-L): arcCos = cos L, arcSin = sin L. A unit direction (tx, ty) is inside the
  *     arc when tx * rest &gt;= arcCos. The limit vectors are (rest * arcCos, rest * arcSin) at +L and

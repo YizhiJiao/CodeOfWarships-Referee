@@ -2,7 +2,7 @@ package cow.sim;
 
 /**
  * The three ship classes of every fleet. All numbers come from the generated {@link ShipData}
- * (distances in display metres).
+ * (distances in display meters).
  */
 public enum ShipType {
     BB(ShipData.BB_HP, ShipData.BB_LENGTH, ShipData.BB_BEAM, ShipData.BB_HULL_A, ShipData.BB_HULL_B,
@@ -17,13 +17,13 @@ public enum ShipType {
 
     /** Hit points. */
     public final int hp;
-    /** Hull length and beam, metres. */
+    /** Hull length and beam, meters. */
     public final double length, beam;
-    /** Semi-axes of the hull ellipse (length / 2, beam / 2), metres. */
+    /** Semi-axes of the hull ellipse (length / 2, beam / 2), meters. */
     public final double hullA, hullB;
-    /** Hull top (deckHeight) and superstructure top (finderHeight) above the waterline, metres. */
+    /** Hull top (deckHeight) and superstructure top (finderHeight) above the waterline, meters. */
     public final double deckHeight, finderHeight;
-    /** Main battery maximum range, metres. */
+    /** Main battery maximum range, meters. */
     public final double gunRange;
     /** Main battery reload in turns. */
     public final int gunReloadTurns;

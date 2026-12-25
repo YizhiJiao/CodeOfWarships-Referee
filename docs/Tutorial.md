@@ -1,6 +1,6 @@
 # Your first turn in Code of Warships
 
-Start in **Wood 4**. Your first goal is to steer one ship into each of the three circles. You can do this with just the zone centres and radii, plus a few fields from your own ships.
+Start in **Wood 4**. Your first goal is to steer one ship into each of the three circles. You can do this with just the zone centers and radii, plus a few fields from your own ships.
 
 ## 1. Try the starter
 
@@ -35,7 +35,7 @@ Here are the zero-based indices this bot uses.
 
 | Index | Field | Use |
 | --- | --- | --- |
-| 2, 3 | `x`, `y` | Ship centre in metres |
+| 2, 3 | `x`, `y` | Ship center in meters |
 | 4, 5 | `hx`, `hy` | Unit vector pointing forward |
 | 8 | `r` | Clockwise rotation in radians per second |
 | 9 | `hp` | A sunk ship still needs an output line |

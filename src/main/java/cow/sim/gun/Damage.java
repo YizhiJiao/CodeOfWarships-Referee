@@ -3,10 +3,10 @@ package cow.sim.gun;
 /**
  * Damage coefficient of one shell hit. Only + - * / and sqrt.
  *
- * <p>Armour at the hit point: superstructure body: armourSuper; hull with |x| &gt;= a * 0.5: armourBow
- * (bow and stern, side and deck); hull with |x| &lt; a * 0.5: armourMid. Overmatch: calibre &gt; 14.3 * armour.
+ * <p>Armor at the hit point: superstructure body: armorSuper; hull with |x| &gt;= a * 0.5: armorBow
+ * (bow and stern, side and deck); hull with |x| &lt; a * 0.5: armorMid. Overmatch: caliber &gt; 14.3 * armor.
  *
- * <p><b>HE:</b> penetration &gt;= armour: {@link Kind#PEN}, coefficient 0.33, can start a fire; otherwise
+ * <p><b>HE:</b> penetration &gt;= armor: {@link Kind#PEN}, coefficient 0.33, can start a fire; otherwise
  * {@link Kind#SHATTER}, 0. Never citadel, overpenetration or ricochet.
  *
  * <p><b>AP</b>, in this order:
@@ -29,7 +29,7 @@ package cow.sim.gun;
  */
 public final class Damage {
     public static final double K_OVERPEN = 0.1, K_PEN = 0.33, K_CITADEL = 1.0;
-    /** Overmatch: calibre &gt; OVERMATCH * armour (mm). */
+    /** Overmatch: caliber &gt; OVERMATCH * armor (mm). */
     public static final double OVERMATCH = 14.3;
 
     private Damage() {
@@ -46,14 +46,14 @@ public final class Damage {
         public boolean fire;
     }
 
-    /** Armour at the hit point, mm. */
-    public static double armourAt(TargetSpec t, Hit hit) {
-        if (hit.body == Hit.SUPERSTRUCTURE) return t.armourSuper();
-        return Math.abs(hit.x) >= t.a() * 0.5 ? t.armourBow() : t.armourMid();
+    /** Armor at the hit point, mm. */
+    public static double armorAt(TargetSpec t, Hit hit) {
+        if (hit.body == Hit.SUPERSTRUCTURE) return t.armorSuper();
+        return Math.abs(hit.x) >= t.a() * 0.5 ? t.armorBow() : t.armorMid();
     }
 
-    public static boolean overmatch(double calibre, double armour) {
-        return calibre > OVERMATCH * armour;
+    public static boolean overmatch(double caliber, double armor) {
+        return caliber > OVERMATCH * armor;
     }
 
     /**
@@ -68,7 +68,7 @@ public final class Damage {
         out.nonRicochet = 1.0;
         out.fire = false;
         if (shell.ammo() == Ammo.HE) {
-            if (pen >= armourAt(t, hit)) {
+            if (pen >= armorAt(t, hit)) {
                 out.kind = Kind.PEN;
                 out.coef = K_PEN;
                 out.fire = true;
@@ -84,7 +84,7 @@ public final class Damage {
             return;
         }
         if (Math.abs(hit.x) >= t.a() * 0.5) {
-            if (overmatch(shell.calibre(), t.armourBow())) {
+            if (overmatch(shell.caliber(), t.armorBow())) {
                 out.kind = Kind.PEN;
                 out.coef = K_PEN;
             } else {
@@ -101,7 +101,7 @@ public final class Damage {
         }
         double cosI = Math.sqrt(hit.cos2);
         double f;
-        if (overmatch(shell.calibre(), t.armourMid())) f = 1.0;
+        if (overmatch(shell.caliber(), t.armorMid())) f = 1.0;
         else if (cosI >= shell.cosRicochetStart()) f = 1.0;
         else if (cosI <= shell.cosRicochetAlways()) f = 0.0;
         else f = (cosI - shell.cosRicochetAlways()) / (shell.cosRicochetStart() - shell.cosRicochetAlways());

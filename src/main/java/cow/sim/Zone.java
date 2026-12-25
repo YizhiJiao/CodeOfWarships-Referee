@@ -1,6 +1,6 @@
 package cow.sim;
 
-/** A circular capture zone. Coordinates and radius are whole metres. */
+/** A circular capture zone. Coordinates and radius are whole meters. */
 public final class Zone {
     public static final int NEUTRAL = -1;
 
@@ -8,12 +8,12 @@ public final class Zone {
     public final int x, y, radius;
     /** Owning player, or NEUTRAL. */
     public int owner = NEUTRAL;
-    /** Capture progress of each ship (by ship id) towards taking this zone. */
+    /** Capture progress of each ship (by ship id) toward taking this zone. */
     public final int[] contribution;
     /** True on the turn the zone changed hands (no income that turn). */
     public boolean capturedThisTurn;
     /**
-     * Per ship id: the ship's centre was outside this zone after at least one sub-step of the current turn.
+     * Per ship id: the ship's center was outside this zone after at least one sub-step of the current turn.
      * Leaving clears the ship's capture progress even if it is back inside at the end of the turn.
      */
     public final boolean[] leftThisTurn;

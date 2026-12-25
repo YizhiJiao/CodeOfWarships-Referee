@@ -2,7 +2,7 @@ package cow.sim;
 
 /**
  * Motion constants for one ship type. The values live in the generated {@link ShipData}.
- * Display metres: m/s, m/s^2 per unit mass, 1/m, 1/s.
+ * Display meters: m/s, m/s^2 per unit mass, 1/m, 1/s.
  */
 public final class MotionParams {
     /** Gear speeds in m/s for gears -1 (astern), 0 (stop), 1..4 (1/4 .. full); index gear + 1. */
@@ -23,7 +23,7 @@ public final class MotionParams {
     public final double yawDampSpeed, yawDampConst;
     /** Rudder movement per sub-step, as a fraction of full rudder. */
     public final double rudderStep;
-    /** Rest friction: v and r move this much towards 0 every sub-step, stopping at 0. */
+    /** Rest friction: v and r move this much toward 0 every sub-step, stopping at 0. */
     public final double swayStopStep, yawStopStep;
 
     public MotionParams(double[] gearSpeed, double dragFwd, double dragBack, double thrustFwd, double thrustBack,

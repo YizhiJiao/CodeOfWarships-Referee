@@ -10,7 +10,7 @@ package cow.sim;
  * Python's round() all differ from each other on ties or on 0.49999999999999994. floor(k) is an integer
  * and k / s is correctly rounded, so the result equals the double parsed from the printed decimal "k/s".
  *
- * <p>Known asymmetry: an exact tie rounds up (towards +infinity) for both signs, so a quantity that changes
+ * <p>Known asymmetry: an exact tie rounds up (toward +infinity) for both signs, so a quantity that changes
  * sign under the y = x mirror (drift v, yaw rate r, rudder) can round differently for the two
  * mirrored players. That needs v * s to land exactly on k + 0.5 in binary, which a 300-turn mirrored
  * random game never hit; if an exact mirror guarantee is ever needed, use sign(v) * floor(|v| * s + 0.5) / s.
@@ -38,12 +38,12 @@ public final class Num {
     private Num() {
     }
 
-    // Keep half-centimetre offsets symmetric even on a north/south course.
+    // Keep half-centimeter offsets symmetric even on a north/south course.
     public static double offset(double base, double delta) {
         return round(base + Math.copySign(round(Math.abs(delta), POS), delta), POS);
     }
 
-    /** floor(v * s + 0.5) / s with s = 10^decimals (ties round up, towards +infinity). */
+    /** floor(v * s + 0.5) / s with s = 10^decimals (ties round up, toward +infinity). */
     public static double round(double v, int decimals) {
         double s = POW10[decimals];
         return Math.floor(v * s + 0.5) / s;

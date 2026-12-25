@@ -113,7 +113,7 @@ export function drawChart (ctx, g) {
     }
   }
 
-  // Only the contours at sea are stylised. The land/sea boundary below is
+  // Only the contours at sea are stylized. The land/sea boundary below is
   // always the exact polygon from the match, including at high zoom.
   function contours ({ p, x, y }) {
     const phase = random() * tau
@@ -162,7 +162,7 @@ export function drawChart (ctx, g) {
     if (!(height > 0)) return
     ctx.save()
     ctx.clip()
-    // All bands have absolute heights in metres, so nearby hills share one scale.
+    // All bands have absolute heights in meters, so nearby hills share one scale.
     const stops = [[0,228,211,162],[10,188,183,121],[35,119,159,95],[85,65,123,85],
       [145,50,92,72],[210,104,112,84],[360,142,128,107],[660,157,149,133],
       [1050,108,116,120],[1520,148,164,170],[1710,215,228,227],[2450,242,248,246],[3600,255,255,255]]
@@ -180,7 +180,7 @@ export function drawChart (ctx, g) {
         let rgb=[r,g,bl].map(c=>clampByte(c*light))
         if (z>height) {
           // Truncate the gradient at the actual peak. Snapping the final
-          // colour to the next band made adjacent hills change abruptly.
+          // color to the next band made adjacent hills change abruptly.
           const fraction=(height-previous.z)/(z-previous.z)
           rgb=rgb.map((c,i)=>Math.round(previous.rgb[i]+(c-previous.rgb[i])*fraction))
         }

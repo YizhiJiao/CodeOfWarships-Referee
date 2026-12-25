@@ -16,11 +16,11 @@ import java.util.List;
  * fighting is. On those maps 15-25 % of a capture circle is land and 10-20 % of the ring around it, while the map
  * edges are nearly empty. The zones lie on the mirror axis, between the two spawn corners, so:
  * <ol>
- * <li><b>in the zones</b>: per zone, with probability 80 % one island centred on the axis (its own mirror image)
- *     within 0.8 zone radii of the zone centre, and with probability 60 % a mirrored pair centred 0.5 to 1.3 zone
+ * <li><b>in the zones</b>: per zone, with probability 80 % one island centered on the axis (its own mirror image)
+ *     within 0.8 zone radii of the zone center, and with probability 60 % a mirrored pair centered 0.5 to 1.3 zone
  *     radii from it;
- * <li><b>around the zones</b>: 3 to 5 mirrored pairs centred 1.2 to 2.6 radii from a zone centre;
- * <li><b>the battle band</b>: 2 to 4 mirrored pairs centred within 30 % of the side from the axis;
+ * <li><b>around the zones</b>: 3 to 5 mirrored pairs centered 1.2 to 2.6 radii from a zone center;
+ * <li><b>the battle band</b>: 2 to 4 mirrored pairs centered within 30 % of the side from the axis;
  * <li><b>elsewhere</b>: with probability 40 % one more pair anywhere;
  * <li>then band pairs until there are at least {@link #MIN_ISLANDS} islands (a few tries).
  * </ol>
@@ -48,15 +48,15 @@ public final class IslandGen {
     public static final int MIN_VERTICES = 5, MAX_VERTICES = 9;
     /** At least this many islands when the extra band tries allow it; at most MAX_ISLANDS (bound of the procedure). */
     public static final int MIN_ISLANDS = 6, MAX_ISLANDS = 25;
-    /** Minimum distance from a starting ship's bounding circle (centre, radius = hull semi-axis a), metres. */
+    /** Minimum distance from a starting ship's bounding circle (center, radius = hull semi-axis a), meters. */
     public static final double SPAWN_CLEARANCE = 2000;
-    /** Minimum distance between two islands (also an island and its mirror), metres. */
+    /** Minimum distance between two islands (also an island and its mirror), meters. */
     public static final double ISLAND_GAP = 1000;
-    /** Minimum distance from the map edges, metres. */
+    /** Minimum distance from the map edges, meters. */
     public static final int WALL_GAP = 1000;
     /** Share of every zone's area that stays water ({@link #zoneWater}). */
     public static final double ZONE_WATER_MIN = 0.6;
-    /** Battle band: island centres within this share of the side from the axis. */
+    /** Battle band: island centers within this share of the side from the axis. */
     public static final double BAND = 0.30;
     public static final int TRIES = 400, EXTRA_BAND_TRIES = 6;
 
@@ -72,7 +72,7 @@ public final class IslandGen {
      * Generate the islands (ids = indices). Island i on the axis is its own mirror; any other island is followed by
      * its mirror.
      *
-     * @param spawnX spawnY spawnR the starting ships of both players: centres and bounding radii (hull a)
+     * @param spawnX spawnY spawnR the starting ships of both players: centers and bounding radii (hull a)
      */
     public static Island[] generate(Rng rng, int side, Zone[] zones, double[] spawnX, double[] spawnY, double[] spawnR) {
         Placer p = new Placer(rng, side, zones, spawnX, spawnY, spawnR);
@@ -121,7 +121,7 @@ public final class IslandGen {
             this.spawnR = spawnR;
         }
 
-        /** One island centred on the axis within 0.8 radii of the zone centre (the zone centre is on the axis). */
+        /** One island centered on the axis within 0.8 radii of the zone center (the zone center is on the axis). */
         void axis(Zone z) {
             int rCap = Math.min(RADIUS_MAX, Math.max(RADIUS_MIN, (int) (0.7 * z.radius)));
             int reach = (int) (0.8 * z.radius);

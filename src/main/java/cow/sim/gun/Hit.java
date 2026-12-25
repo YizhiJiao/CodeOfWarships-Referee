@@ -15,7 +15,7 @@ public final class Hit {
      * means earlier: between ships the largest s is hit first.
      */
     public double s;
-    /** Hit point in the ship frame: x along the keel from the centre (positive to the bow), y to starboard. */
+    /** Hit point in the ship frame: x along the keel from the center (positive to the bow), y to starboard. */
     public double x, y;
     /** Hit height above the waterline, m. */
     public double z;

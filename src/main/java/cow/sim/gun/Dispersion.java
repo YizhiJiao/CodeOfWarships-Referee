@@ -4,7 +4,7 @@ package cow.sim.gun;
  * Dispersion of one ship's main battery: the official radius formulas and the fixed
  * 256-point sample table built from 32 base points.
  *
- * <p>Radii at horizontal distance d (display metres), evaluated exactly in this order:
+ * <p>Radii at horizontal distance d (display meters), evaluated exactly in this order:
  * <pre>
  *   H(d) = d * (idealRadius - minRadius) / idealDistance + 30 * minRadius          (d &gt;= taperDist)
  *   H(d) = H(taperDist) * d / taperDist                                            (d &lt;  taperDist)

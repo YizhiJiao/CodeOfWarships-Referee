@@ -96,7 +96,7 @@ function decodeShip (g, id, a) {
     owner: info.owner,
     type: info.type,
     cls,
-    x: a[0] / 10, // metres
+    x: a[0] / 10, // meters
     y: a[1] / 10,
     heading: a[2] / 10, // degrees clockwise from east (screen), 0..359.9
     speed: a[3] / 10, // m/s along the heading
@@ -304,7 +304,7 @@ export class Decoder {
   }
 }
 
-// ---------------------------------------------------------------- geometry helpers (all in metres, degrees, seconds)
+// ---------------------------------------------------------------- geometry helpers (all in meters, degrees, seconds)
 
 /** Shortest signed difference b - a in degrees, -180..180. */
 export function angleDiff (a, b) {
@@ -591,7 +591,7 @@ function publicEvent (ev, ships, vision, source) {
 
 /**
  * Pure, random-access render state. T and effect ages are game seconds,
- * coordinates are metres, headings clockwise degrees. Ships retain stable
+ * coordinates are meters, headings clockwise degrees. Ships retain stable
  * ids: skip hidden ships and draw ghosts only at their last known position.
  * The decoder and frames remain untouched, including across vision changes.
  */

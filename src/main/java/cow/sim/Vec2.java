@@ -1,7 +1,7 @@
 package cow.sim;
 
 /**
- * Immutable 2D vector in map coordinates: metres, x to the east (screen right), y to the south (screen down).
+ * Immutable 2D vector in map coordinates: meters, x to the east (screen right), y to the south (screen down).
  * Only + - * / and sqrt are used, so results are bit-exact across languages.
  */
 public record Vec2(double x, double y) {
@@ -46,7 +46,7 @@ public record Vec2(double x, double y) {
         return l == 0 ? this : new Vec2(x / l, y / l);
     }
 
-    /** This vector turned 90 degrees clockwise on screen (towards starboard for a heading). */
+    /** This vector turned 90 degrees clockwise on screen (toward starboard for a heading). */
     public Vec2 right() {
         return new Vec2(-y, x);
     }

@@ -6,8 +6,8 @@ package cow.sim;
  */
 public final class League {
     public final int level;
-    /** League 1 has high-explosive shells only; league 2 adds armour-piercing shells. */
-    public final boolean armourPiercing;
+    /** League 1 has high-explosive shells only; league 2 adds armor-piercing shells. */
+    public final boolean armorPiercing;
     /** League 2: torpedoes, fire and flooding, damage control party and repair party. */
     public final boolean torpedoes, fireAndFlooding, consumables;
     /** League 3: concealment, team vision and hydroacoustic search (still open sea). */
@@ -17,7 +17,7 @@ public final class League {
 
     private League(int level) {
         this.level = level;
-        armourPiercing = torpedoes = fireAndFlooding = consumables = level >= 2;
+        armorPiercing = torpedoes = fireAndFlooding = consumables = level >= 2;
         concealment = hydro = level >= 3;
         islands = level >= 4;
     }

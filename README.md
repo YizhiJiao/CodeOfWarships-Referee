@@ -5,6 +5,8 @@ It includes the rules, game data and replay viewer. Player strategies and league
 
 ## Updating an existing bot
 
+If your bot parses ship data, use the key `armor` for the three armor thicknesses. The replay uses the same key. Bots that skip the reference block need no change for this spelling update.
+
 The compact input changes how you **read** the game. Your commands and the rules stay the same. If you used the old starter, save your decision code before generating a fresh input loop.
 
 - After `shipsPerPlayer`, read `referenceLineCount` and consume that many lines. A basic bot can skip the entire block.

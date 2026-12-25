@@ -38,7 +38,7 @@ import java.util.List;
  * <p>What it reads (all of it is the state the referee plays with, after the end-of-turn rounding):
  * <ul>
  * <li>Global: map, zones, islands, fleets; per ship type the constants the players get in the first turn
- *     ({@link StaticData}: hit points, gears, reloads, concealment, fire, flood, consumables; the gun data: hull, armour,
+ *     ({@link StaticData}: hit points, gears, reloads, concealment, fire, flood, consumables; the gun data: hull, armor,
  *     shells, mounts, dispersion base points) plus the display-only {@link ViewShipData} (names, mount heights, arcs and
  *     dead zones in degrees, dispersion formula). Only what the league unlocks is listed: torpedo launchers and the
  *     torpedo from league 2, the damage control and repair parties from league 2, the hydro from league 3.
@@ -165,7 +165,7 @@ public final class ViewRecorder {
             BallisticTable.Lookup lk = sv.lookup;
             // The salvo lands after the motion of sub-step ceil(flightTime * 10), counted from the fire instant.
             double landing = Shell.landingSubstep(sv.flightTime()) / 10.0;
-            int id = out.salvo(0.0, sh.shipId, sh.turret, sh.ammo == Ammo.AP, sv.centreX, sv.centreY, landing, sv.h,
+            int id = out.salvo(0.0, sh.shipId, sh.turret, sh.ammo == Ammo.AP, sv.centerX, sv.centerY, landing, sv.h,
                 sv.vWater, lk.distance() * lk.tanLaunch(), lk.distance() * lk.tanFall(), lk.c());
             if (id != sh.order) throw new IllegalStateException("view salvo id " + id + " differs from shell " + sh.order);
         }
@@ -392,7 +392,7 @@ public final class ViewRecorder {
         c.deckHeight = ts.deckHeight();
         c.finderHeight = ts.finderHeight();
         c.citadel = ts.hasCitadel() ? new double[] {ts.a() * 0.5, ts.citadelTop()} : null;
-        c.armour = new int[] {(int) ts.armourSuper(), (int) ts.armourBow(), (int) ts.armourMid()};
+        c.armor = new int[] {(int) ts.armorSuper(), (int) ts.armorBow(), (int) ts.armorMid()};
         c.concealment = sp.concealment;
         c.gunRange = gun.maxRange;
         c.gunReloadTurns = sp.gunReloadTurns;

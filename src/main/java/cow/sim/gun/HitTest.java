@@ -6,7 +6,7 @@ package cow.sim.gun;
  * <p>The shell is a straight ray arriving along its trajectory direction: horizontal unit direction (fx, fy)
  * (from the gun to the landing point), descending with slope tanFall. It is given by its water point W (wx, wy),
  * where it reaches z = 0. Points of the ray are W - s (fx, fy) at height z = s * tanFall for s &gt;= 0; the shell
- * travels towards decreasing s and stops at the water (s = 0).
+ * travels toward decreasing s and stops at the water (s = 0).
  *
  * <p>Evaluation, in this order (binary operators left to right):
  * <pre>
@@ -45,8 +45,8 @@ public final class HitTest {
      * @param fx       unit horizontal direction of flight
      * @param fy       unit horizontal direction of flight
      * @param tanFall  slope of the descent, &gt; 0
-     * @param cx       hull centre
-     * @param cy       hull centre
+     * @param cx       hull center
+     * @param cy       hull center
      * @param hx       unit heading
      * @param hy       unit heading
      * @param t        target geometry

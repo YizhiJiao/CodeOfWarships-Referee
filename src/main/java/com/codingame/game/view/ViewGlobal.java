@@ -5,12 +5,12 @@ import java.util.List;
 
 /**
  * Static data sent once. Plain public fields; the referee fills them from the map
- * and the generated ship constants. Units: display metres, seconds, degrees, HP.
+ * and the generated ship constants. Units: display meters, seconds, degrees, HP.
  */
 public final class ViewGlobal {
     /** League level 1..4. */
     public int league;
-    /** Map side, metres. The map is [0, side] x [0, side]; x east, y south. */
+    /** Map side, meters. The map is [0, side] x [0, side]; x east, y south. */
     public int side;
     public String mirror = "y=x";
     public int maxTurns = 300;
@@ -20,7 +20,7 @@ public final class ViewGlobal {
     public int startScore = 200, winScore = 1000;
     /** Capture points needed to take a zone. */
     public int captureTarget = 210;
-    /** Zones by id: {x, y, radius}, whole metres. */
+    /** Zones by id: {x, y, radius}, whole meters. */
     public int[][] zones = new int[0][];
     /** League 4 only; empty otherwise. */
     public List<Island> islands = new ArrayList<>();
@@ -36,7 +36,7 @@ public final class ViewGlobal {
     /** An island: a closed polygon (no repeated first point) and its height above the water. */
     public static final class Island {
         public double height;
-        /** x0, y0, x1, y1, ... metres, in drawing order. */
+        /** x0, y0, x1, y1, ... meters, in drawing order. */
         public double[] xy;
 
         public Island(double height, double[] xy) {
@@ -52,17 +52,17 @@ public final class ViewGlobal {
         public String species;
         public double hp;
         public double length, beam;
-        /** Hull ellipse semi-axes (length/2, beam/2) and superstructure ellipse semi-axes (a/2, b/2), metres. */
+        /** Hull ellipse semi-axes (length/2, beam/2) and superstructure ellipse semi-axes (a/2, b/2), meters. */
         public double hullA, hullB, superA, superB;
-        /** Hull top and superstructure top above the waterline, metres. */
+        /** Hull top and superstructure top above the waterline, meters. */
         public double deckHeight, finderHeight;
         /** Citadel half-length along the keel (|x| &lt; halfLength) and top, or null (DD). */
         public double[] citadel;
-        /** Armour, mm: superstructure, bow and stern, midship. */
-        public int[] armour = new int[3];
-        /** Detection range (concealment), metres. */
+        /** Armor, mm: superstructure, bow and stern, midship. */
+        public int[] armor = new int[3];
+        /** Detection range (concealment), meters. */
         public double concealment;
-        /** Main battery maximum range, metres; also the detection range during the 20 s after firing. */
+        /** Main battery maximum range, meters; also the detection range during the 20 s after firing. */
         public double gunRange;
         public int gunReloadTurns;
         /** Speed of each gear -1..4 (astern, stop, 1/4, 1/2, 3/4, full), m/s. */
@@ -86,7 +86,7 @@ public final class ViewGlobal {
         public double[][] dispersionBase = new double[0][];
     }
 
-    /** A turret or launcher hardpoint. Positions from the hull-ellipse centre (forward = towards the bow). */
+    /** A turret or launcher hardpoint. Positions from the hull-ellipse center (forward = toward the bow). */
     public static final class Mount {
         public double forward, lateral, height;
         /** Rest direction, degrees clockwise from the bow; angles in the frames are relative to it. */
@@ -112,7 +112,7 @@ public final class ViewGlobal {
         /** Charges at the start, -1 = unlimited. */
         public int charges;
         public double workSeconds, reloadSeconds;
-        /** Heal: max HP fraction per second. Hydro: ship and torpedo detection ranges, metres. */
+        /** Heal: max HP fraction per second. Hydro: ship and torpedo detection ranges, meters. */
         public double healPerSecond, shipRange, torpedoRange;
 
         public Consumable(int kind, int charges, double workSeconds, double reloadSeconds) {
@@ -130,7 +130,7 @@ public final class ViewGlobal {
     }
 
     public static final class Torpedo {
-        /** m/s, metres, HP, s, metres. */
+        /** m/s, meters, HP, s, meters. */
         public double speed, range, damage, armingSeconds, detection;
     }
 }

@@ -6,18 +6,18 @@ import cow.sim.Num;
 public final class GunShip {
     public final String name;
     public final TargetSpec target;
-    /** Calibre (mm) and max range (m) of the main battery. */
-    public final double calibre, maxRange;
+    /** Caliber (mm) and max range (m) of the main battery. */
+    public final double caliber, maxRange;
     public final Dispersion dispersion;
     public final ShellSpec ap, he;
     /** Mounts in file order: main turrets (kind 'G') first, then torpedo launchers ('T'). */
     public final MountSpec[] mounts;
 
-    public GunShip(String name, TargetSpec target, double calibre, double maxRange, Dispersion dispersion,
+    public GunShip(String name, TargetSpec target, double caliber, double maxRange, Dispersion dispersion,
                    ShellSpec ap, ShellSpec he, MountSpec[] mounts) {
         this.name = name;
         this.target = target;
-        this.calibre = calibre;
+        this.caliber = caliber;
         this.maxRange = maxRange;
         this.dispersion = dispersion;
         this.ap = ap;
@@ -50,7 +50,7 @@ public final class GunShip {
 
     /**
      * Fire one main turret: the salvo leaves from the mount's world position for the ship pose at t = 0,
-     * rounded to 0.01 m using the signed offset from the ship centre with
+     * rounded to 0.01 m using the signed offset from the ship center with
      * {@link Num#offset} (the origin printed in the in-flight shell list, at the position precision, is
      * exactly the one the referee uses; the rounding moves it by at most 5 mm).
      * The caller has already checked {@link Turret#fire} (arc, traverse, loading).

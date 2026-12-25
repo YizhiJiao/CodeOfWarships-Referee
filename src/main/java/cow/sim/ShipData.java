@@ -3,7 +3,7 @@ package cow.sim;
 
 /**
  * Ship constants compiled into the referee.
- * Display metres (1 BW = 30 m), seconds, m/s, m/s^2.
+ * Display meters (1 BW = 30 m), seconds, m/s, m/s^2.
  * Each double literal is the shortest decimal that parses to the JSON value, so it is the same double.
  */
 public final class ShipData {

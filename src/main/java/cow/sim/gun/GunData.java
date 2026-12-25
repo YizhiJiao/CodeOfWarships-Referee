@@ -15,7 +15,7 @@ import java.util.Map;
  * <ul>
  * <li>{@value #BALLISTICS}: the six ballistic tables;
  * <li>{@value #DISPERSION}: the 32 base dispersion points of each ship;
- * <li>{@value #SHIPS}: target geometry, armour, citadel, fire coefficient, calibre, max range, dispersion
+ * <li>{@value #SHIPS}: target geometry, armor, citadel, fire coefficient, caliber, max range, dispersion
  *     formula parameters, shell constants and mounts of each ship.
  * </ul>
  * For the data formats, see
@@ -123,7 +123,7 @@ public final class GunData {
             String cls = name; // the ship is named by its class (BB, CA, DD)
             ts.expect("hull");
             double a = ts.nextDouble(), b = ts.nextDouble(), deck = ts.nextDouble(), finder = ts.nextDouble();
-            ts.expect("armour");
+            ts.expect("armor");
             double arS = ts.nextDouble(), arB = ts.nextDouble(), arM = ts.nextDouble();
             ts.expect("citadel");
             boolean hasCit = ts.nextInt() != 0;
@@ -131,7 +131,7 @@ public final class GunData {
             ts.expect("fire");
             double fireCoef = ts.nextDouble();
             ts.expect("artillery");
-            double calibre = ts.nextDouble(), maxRange = ts.nextDouble();
+            double caliber = ts.nextDouble(), maxRange = ts.nextDouble();
             ts.expect("dispersion");
             double iR = ts.nextDouble(), mR = ts.nextDouble(), iD = ts.nextDouble(), taper = ts.nextDouble(),
                 r0 = ts.nextDouble(), rD = ts.nextDouble(), rM = ts.nextDouble(), delim = ts.nextDouble();
@@ -170,9 +170,9 @@ public final class GunData {
             TargetSpec target = new TargetSpec(name, cls, a, b, deck, finder, arS, arB, arM, hasCit, citTop, citBelt,
                 fireCoef);
             Dispersion disp = new Dispersion(name, iR, mR, iD, taper, r0, rD, rM, delim, maxRange, base[0], base[1]);
-            ShellSpec ap = new ShellSpec(name, Ammo.AP, apAlpha, calibre, 0.0, 0.0, cosS, cosA, apT);
-            ShellSpec he = new ShellSpec(name, Ammo.HE, heAlpha, calibre, hePen, fireChance, 0.0, 0.0, heT);
-            list.add(new GunShip(name, target, calibre, maxRange, disp, ap, he, mounts));
+            ShellSpec ap = new ShellSpec(name, Ammo.AP, apAlpha, caliber, 0.0, 0.0, cosS, cosA, apT);
+            ShellSpec he = new ShellSpec(name, Ammo.HE, heAlpha, caliber, hePen, fireChance, 0.0, 0.0, heT);
+            list.add(new GunShip(name, target, caliber, maxRange, disp, ap, he, mounts));
         }
         ts.end();
         return new GunData(ballisticsText, dispersionText, shipsText, list.toArray(new GunShip[0]));

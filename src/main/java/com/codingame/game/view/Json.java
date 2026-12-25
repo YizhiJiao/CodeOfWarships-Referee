@@ -83,7 +83,7 @@ final class Json {
         return this;
     }
 
-    /** Already serialised JSON (an int array built elsewhere, for example). */
+    /** Already serialized JSON (an int array built elsewhere, for example). */
     Json raw(String json) {
         pre();
         sb.append(json);

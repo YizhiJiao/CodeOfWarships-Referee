@@ -30,7 +30,7 @@ public final class ViewFrame {
 
     /** One ship at the end of the turn. A sunk ship has hp = 0 (and keeps its last pose). */
     public static final class Ship {
-        /** Hull-ellipse centre, metres. */
+        /** Hull-ellipse center, meters. */
         public double x, y;
         /** Heading unit vector (screen frame: x east, y south). */
         public double hx = 1, hy;

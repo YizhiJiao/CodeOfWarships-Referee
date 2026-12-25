@@ -10,7 +10,7 @@ import cow.sim.Num;
  *
  * <p>Integrator calls, per turn:
  * <ol>
- * <li>{@link #beginTurn()} with the other start-of-turn normalisations (n = sqrt(dx dx + dy dy); dx = dx / n;
+ * <li>{@link #beginTurn()} with the other start-of-turn normalizations (n = sqrt(dx dx + dy dy); dx = dx / n;
  *     dy = dy / n), before any fire order;
  * <li>at t = 0, for a fire order: {@link #fire} with the ship pose at the start of the turn (it tests
  *     {@link #canFire} and snaps the mount to the bearing of the fire point);
@@ -24,7 +24,7 @@ import cow.sim.Num;
  * mx = x + forward * hx, my = y + forward * hy; ex = ax - mx, ey = ay - my; lx = ex * hx + ey * hy,
  * ly = ey * hx - ex * hy; n = sqrt(lx * lx + ly * ly); bearing (lx / n, ly / n). No bearing if n = 0.
  *
- * <p>One tracking step towards the bearing (tx, ty):
+ * <p>One tracking step toward the bearing (tx, ty):
  * <ol>
  * <li>Limited arc and the bearing outside it (tx * rest &lt; arcCos): with s = ty * rest, the target becomes the
  *     limit vector on that side: s &gt; 0 gives (rest * arcCos, rest * arcSin), s &lt; 0 gives
@@ -116,14 +116,14 @@ public final class Turret {
         return by;
     }
 
-    /** One 0.1 s sub-step of traverse towards the aim point (class comment). */
+    /** One 0.1 s sub-step of traverse toward the aim point (class comment). */
     public void track(double aimX, double aimY, double x, double y, double hx, double hy) {
         if (!bearing(aimX, aimY, x, y, hx, hy)) return;
-        stepTowards(bx, by);
+        stepToward(bx, by);
     }
 
-    /** One traverse step towards the unit ship-frame direction (tx, ty) (class comment, steps 1-3). */
-    public void stepTowards(double tx, double ty) {
+    /** One traverse step toward the unit ship-frame direction (tx, ty) (class comment, steps 1-3). */
+    public void stepToward(double tx, double ty) {
         final double rest = spec.rest;
         boolean full = spec.fullCircle();
         if (!full && tx * rest < spec.arcCos) {

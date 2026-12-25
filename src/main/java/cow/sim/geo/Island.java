@@ -3,7 +3,7 @@ package cow.sim.geo;
 import java.util.Arrays;
 
 /**
- * One island: a convex polygon with integer vertices (metres) and an integer height (metres), a
+ * One island: a convex polygon with integer vertices (meters) and an integer height (meters), a
  * fan of planar slopes from the coast to the mean of the vertices.
  *
  * <p>Vertex order: every island is listed in the same rotational sense, the one where the shoelace sum
@@ -16,15 +16,15 @@ import java.util.Arrays;
  *
  * <p>Text format (one line per island, all integers): {@code id height n x1 y1 x2 y2 ... xn yn}.
  *
- * <p>The bounding circle ({@link #cx}, {@link #cy}, {@link #radius}) is only a prefilter: the centre is the middle
+ * <p>The bounding circle ({@link #cx}, {@link #cy}, {@link #radius}) is only a prefilter: the center is the middle
  * of the vertex bounding box and the radius the largest vertex distance from it. Geo only uses it with a 1 m
  * margin to skip far islands, which never changes a result, so players need not reproduce it.
  */
 public final class Island {
     public final int id;
-    /** Peak height above the waterline, metres. */
+    /** Peak height above the waterline, meters. */
     public final int height;
-    /** Vertices, whole metres. */
+    /** Vertices, whole meters. */
     public final int[] xs, ys;
     /** The same vertices as doubles (what the arithmetic uses). */
     public final double[] x, y;

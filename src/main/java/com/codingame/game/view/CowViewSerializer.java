@@ -105,7 +105,7 @@ public final class CowViewSerializer implements ViewEvents {
         j.key("superA").value(c.superA, 4).key("superB").value(c.superB, 4);
         j.key("deckHeight").value(c.deckHeight, 3).key("finderHeight").value(c.finderHeight, 3);
         if (c.citadel != null) j.key("citadel").doubles(c.citadel, 3);
-        j.key("armour").ints(c.armour);
+        j.key("armor").ints(c.armor);
         j.key("concealment").value(c.concealment, 1).key("gunRange").value(c.gunRange, 1);
         j.key("gunReloadTurns").value(c.gunReloadTurns);
         j.key("gearSpeeds").doubles(c.gearSpeeds, 3);
@@ -474,12 +474,12 @@ public final class CowViewSerializer implements ViewEvents {
         return (int) c;
     }
 
-    /** Metres (or m/s) to tenths. */
+    /** Meters (or m/s) to tenths. */
     static int dm(double v) {
         return (int) Math.round(v * 10);
     }
 
-    /** Whole metres. */
+    /** Whole meters. */
     static int m(double v) {
         return (int) Math.round(v);
     }
@@ -498,7 +498,7 @@ public final class CowViewSerializer implements ViewEvents {
         return a;
     }
 
-    /** A relative angle in tenths of a degree, normalised to -1799..1800. */
+    /** A relative angle in tenths of a degree, normalized to -1799..1800. */
     static int rel10(double deg) {
         int a = (int) Math.round(deg * 10) % 3600;
         if (a > 1800) a -= 3600;

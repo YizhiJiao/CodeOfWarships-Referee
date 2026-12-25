@@ -51,7 +51,7 @@ Read `referenceLineCount` immediately after `shipsPerPlayer`. The next `referenc
 The first two blocks are plain text. The last two carry losslessly encoded integers. The linked data files give the original decimal values for checking a decoder.
 
 1. **Constants**. [Game.gameLine](../src/main/java/cow/sim/Game.java) prefixes [ship_constants.txt](../src/main/resources/data/ship_constants.txt) with a `game` row. Its fields are turn limit, seconds per turn, substeps per turn, seconds per substep, starting score, winning score, zone income, sink bonus, loss penalty, capture threshold and three per-ship progress increments. Then read `ram` (closing threshold and reference speed), `torpedo` (speed, range, nominal damage, arming time, detection distance, flood factor) and `fan` (spread, count, cosine/sine pairs). Each `ship` record supplies a gear array indexed by `gear + 1`, the motion vector below, reloads, concealment and status parameters. See [StaticData](../src/main/java/cow/sim/StaticData.java) for the keyed fields and timer conversions.
-2. **Ship geometry**. [gun_ships.txt](../src/main/resources/data/gun_ships.txt) starts with a type count. For each type, `hull` supplies both ellipse semi-axes, deck height and finder height. The remaining keyed records define the damage model, dispersion and mount geometry. After `mounts n`, read `n` rows of `kind forward rest barrels arcCos arcSin q count` followed on the same line by `count` pairs of sector type and cosine. Number the `G` and `T` records separately from zero.
+2. **Ship geometry**. [gun_ships.txt](../src/main/resources/data/gun_ships.txt) starts with a type count. For each type, `hull` supplies both ellipse semi-axes, deck height and finder height. The `armor` row lists the thickness in millimeters for the superstructure, the bow and stern, and the middle of the hull, in that order. The `he` row gives nominal damage per shell, fixed penetration in millimeters, and fire chance. Only AP uses the penetration column in the ballistic tables. After `mounts n`, read `n` rows of `kind forward rest barrels arcCos arcSin q count` followed on the same line by `count` pairs of sector type and cosine. Number the `G` and `T` records separately from zero.
 3. **Samples**. [gun_dispersion.txt](../src/main/resources/data/gun_dispersion.txt) starts with a type count. A `type n` header introduces `n` pairs. Divide each transmitted integer by 1,000,000. Expand each pair `(a,b)` in this order to obtain 256 samples per type.
 
    ```text
@@ -137,7 +137,7 @@ For offline comparisons, [Rng](../src/main/java/cow/sim/Rng.java) uses SplitMix6
 
 Set `c = L/2` and `h = 1` for a horizontal zone line or `sqrt(0.5)` otherwise. Draw integer `p` from 250 through 450 inclusive. For a horizontal line cap the upper bound at `floor((c-2000)*1000/L)`. Use the **nominal** spacing `D = p*L/1000` to draw the common integer radius from 2000 through `min(4500, floor(0.45*D))`. For a horizontal line also cap the radius at `c-D`.
 
-The outer centres are `(c,c) ± (o,s*o)`, where `o = floor(D*h+0.5)`. On diagonals clamp `o` to the integer interval from `ceil(0.25*L*h)` to `floor(0.45*L*h)`. Use the resulting coordinates for all distance tests. [IslandGen](../src/main/java/cow/sim/geo/IslandGen.java) consumes the remaining stream only in Wood 1. In a live match, reading the supplied vertices avoids reproducing the generator.
+The outer centers are `(c,c) ± (o,s*o)`, where `o = floor(D*h+0.5)`. On diagonals clamp `o` to the integer interval from `ceil(0.25*L*h)` to `floor(0.45*L*h)`. Use the resulting coordinates for all distance tests. [IslandGen](../src/main/java/cow/sim/geo/IslandGen.java) consumes the remaining stream only in Wood 1. In a live match, reading the supplied vertices avoids reproducing the generator.
 
 ### Initial poses
 
@@ -148,7 +148,7 @@ x = c - s*(c-m) + across + s*ahead
 y = L - m + s*across - ahead
 ```
 
-Round both coordinates to centimetres for player 0. Reflect those rounded positions for player 1. The images of `(x,y)` are `(y,x)` for slope +1, `(x,L-y)` for 0 and `(L-y,L-x)` for −1. For the heading only, round `h` to six decimal places before constructing `(s*h,-h)` for player 0. Negate the vector for player 1.
+Round both coordinates to centimeters for player 0. Reflect those rounded positions for player 1. The images of `(x,y)` are `(y,x)` for slope +1, `(x,L-y)` for 0 and `(L-y,L-x)` for −1. For the heading only, round `h` to six decimal places before constructing `(s*h,-h)` for player 0. Negate the vector for player 1.
 
 ## Arithmetic and time
 
@@ -162,7 +162,7 @@ Use binary64. Evaluate expressions in the order shown in the source if comparing
 | 1,000 | Forward and lateral speeds |
 | 1,000,000 | Heading and mount components, yaw rate, rudder, power, fire and flood accumulators |
 
-Round command coordinates on input with `S = 100`. For a launch origin, round each signed offset from the ship centre to centimetres **with ties away from zero**, add it to the centre, then round the sum with the normal rule. A negative offset of −0.125 therefore becomes −0.13. A regular coordinate of −0.125 becomes −0.12.
+Round command coordinates on input with `S = 100`. For a launch origin, round each signed offset from the ship center to centimeters **with ties away from zero**, add it to the center, then round the sum with the normal rule. A negative offset of −0.125 therefore becomes −0.13. A regular coordinate of −0.125 becomes −0.12.
 
 ### State dependencies
 
@@ -241,7 +241,7 @@ For semi-axes `a,b`, the horizontal extent is `sqrt(a² nx² + b² ny²)`. Swap 
 
 - Build the contact matrix before any damage or separation. Compare it with the previous tick's **pre-separation** matrix, including across turn boundaries. For a new opposing contact, let `d` point from the other ship to this one and `v` be the other ship's world velocity minus this one's. Require `dot(v,d) > 0` and `dot(v,d)² > threshold² * dot(d,d)`. The loss is the other ship's maximum HP times `min(1, dot(v,v)/referenceSpeed²)`, capped per pair by this ship's pre-contact HP.
 - For each ship, project out the positive component of its own velocity toward each contact. Visit allies then opponents in ascending ID order. Even a fatal contact remains in this tick's projection pass.
-- For separation, grow each semi-axis by 0.02 m. Sum outward unit vectors from overlapping neighbours using the same poses. Divide by the larger of 1 and the sum's length, then accumulate offsets in 0.01 m steps. Round the original position plus the accumulated offset each iteration. Stop at clearance or 1,000 iterations.
+- For separation, grow each semi-axis by 0.02 m. Sum outward unit vectors from overlapping neighbors using the same poses. Divide by the larger of 1 and the sum's length, then accumulate offsets in 0.01 m steps. Round the original position plus the accumulated offset each iteration. Stop at clearance or 1,000 iterations.
 - Push inside the map, correct island overlaps and recheck all constraints. After the initial pass and four retries, [Game.separateHulls](../src/main/java/cow/sim/Game.java) searches backward through saved poses for the conflicting ships. Only positions and headings roll back. Damage and other state persist.
 
 ### Terrain interpolation in Wood 1
@@ -258,7 +258,7 @@ Clip a segment to the polygon interior. Ignore a mere touch. Check both clipped 
 
 ### Mount state and scheduling
 
-[Turret](../src/main/java/cow/sim/gun/Turret.java) measures the bearing from the unrounded mount position `centre + forward*heading`. Express the unit vector in local coordinates `(x,y)`, with positive y to starboard. For a limited arc require `x*rest >= arcCos`. A dead sector excludes `x*rest > cosine` for F or `x*rest < cosine` for B.
+[Turret](../src/main/java/cow/sim/gun/Turret.java) measures the bearing from the unrounded mount position `center + forward*heading`. Express the unit vector in local coordinates `(x,y)`, with positive y to starboard. For a limited arc require `x*rest >= arcCos`. A dead sector excludes `x*rest > cosine` for F or `x*rest < cosine` for B.
 
 The table value `q` defines the same rational rotation as above. A release requires a nonzero bearing, a distinct point from the rounded origin, zero reload and a bearing dot current direction of at least `cs`. A successful release snaps to the bearing. Changing ammunition restarts a loaded turret's reload only if it did not just fire. An existing reload keeps its countdown.
 
@@ -266,7 +266,7 @@ After movement, track the assigned point even if the release failed. Clamp limit
 
 ### Sample evaluation
 
-[Salvo](../src/main/java/cow/sim/gun/Salvo.java) stores the original point and a unit vector `F` from the rounded origin to it. Cap distance `D` at the table range. Inside range, use the requested point directly as the centre. Otherwise use `origin + D*F`. Initialize the countdown to `ceil(10 * lookupTime)` and decrement it **before** testing for zero, including on the first tick.
+[Salvo](../src/main/java/cow/sim/gun/Salvo.java) stores the original point and a unit vector `F` from the rounded origin to it. Cap distance `D` at the table range. Inside range, use the requested point directly as the center. Otherwise use `origin + D*F`. Initialize the countdown to `ceil(10 * lookupTime)` and decrement it **before** testing for zero, including on the first tick.
 
 The eight `dispersion` parameters are `I M A T r0 r1 r2 f`. For a sample `(u,v)`, evaluate
 
@@ -276,17 +276,17 @@ H = base(D) if D >= T else base(T)*D/T
 r = piecewise linear interpolation at D through
     (0,r0), (f*maxRange,r1), (maxRange,r2)
 t = table fall tangent
-W = centre + u*H*(-Fy,Fx) + v*(H*r)*(sqrt(1+t*t)/t)*F
+W = center + u*H*(-Fy,Fx) + v*(H*r)*(sqrt(1+t*t)/t)*F
 ```
 
-[HitTest](../src/main/java/cow/sim/gun/HitTest.java) traces back from `W` along `-F` with height increasing by `t` per metre. Use the first opposing body encountered in forward order. The two vertical elliptical cylinders have semi-axes `(a,b)` up to deck height and `(a/2,b/2)` up to finder height. In Wood 1, [IslandBlocker](../src/main/java/cow/sim/IslandBlocker.java) tests the segment from the origin toward `W`, stopping at the projected endpoint. For fraction `s`, set `w = s*(1-s)`. The game's height function is `D*w*((1-s)*tanLaunch + s*tanFall) + c*w*w`, with `c` from the lookup row.
+[HitTest](../src/main/java/cow/sim/gun/HitTest.java) traces back from `W` along `-F` with height increasing by `t` per meter. Use the first opposing body encountered in forward order. The two vertical elliptical cylinders have semi-axes `(a,b)` up to deck height and `(a/2,b/2)` up to finder height. In Wood 1, [IslandBlocker](../src/main/java/cow/sim/IslandBlocker.java) tests the segment from the origin toward `W`, stopping at the projected endpoint. For fraction `s`, set `w = s*(1-s)`. The game's height function is `D*w*((1-s)*tanLaunch + s*tanFall) + c*w*w`, with `c` from the lookup row.
 
-[Damage](../src/main/java/cow/sim/gun/Damage.java) assigns a coefficient per sample. Misses and failed HE checks contribute zero. HE contributes 0.33 if the table penetration reaches the corresponding armour. For AP evaluate these branches in order.
+[Damage](../src/main/java/cow/sim/gun/Damage.java) assigns a coefficient per sample. Misses and failed HE checks contribute zero. HE contributes 0.33 when its fixed penetration is at least the armor thickness at the point of impact. For AP evaluate these branches in order.
 
 1. Upper body or DD gives 0.10.
-2. An end (`abs(localX) >= a/2`) gives 0.33 if calibre exceeds 14.3 times end armour, otherwise zero.
+2. An end (`abs(localX) >= a/2`) gives 0.33 if caliber exceeds 14.3 times end armor, otherwise zero.
 3. A middle deck gives 0.33.
-4. For a middle side, take absolute incidence cosine `c`. Use multiplier 1 if calibre exceeds 14.3 times middle armour. Otherwise interpolate from 0 to 1 between the smaller and larger ricochet cosines, clamping outside the interval. Multiply by 1.00 for a citadel, otherwise 0.33. A citadel requires the flag, height at most `citadelTop + b*t` and `penetration*c >= belt`.
+4. For a middle side, take absolute incidence cosine `c`. Use multiplier 1 if caliber exceeds 14.3 times middle armor. Otherwise interpolate from 0 to 1 between the smaller and larger ricochet cosines, clamping outside the interval. Multiply by 1.00 for a citadel, otherwise 0.33. A citadel requires the flag, height at most `citadelTop + b*t` and `penetration*c >= belt`.
 
 For each target, sum consecutive pairs of coefficients **before** adding them to the running total. Damage is `(alpha * barrels) * (sum / 256)`. Keep the citadel subtotal separately. Each salvo resolves against one snapshot of still-afloat targets, then subtracts damage before the next salvo selects its targets.
 

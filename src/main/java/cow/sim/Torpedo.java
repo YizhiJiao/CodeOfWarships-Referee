@@ -5,7 +5,7 @@ package cow.sim;
  * runs straight at constant speed and is resolved on its own ({@link Game}).
  *
  * <p>State, exactly as printed to the players: position (x, y), rounded to 0.01 m at the end
- * of every turn; direction (dx, dy), the world direction of its tube rounded to 1e-6 once at launch (not renormalised);
+ * of every turn; direction (dx, dy), the world direction of its tube rounded to 1e-6 once at launch (not renormalized);
  * age, the sub-steps run since launch. Motion in every sub-step: x = x + dx * step, y = y + dy * step, age = age + 1,
  * with step = speed * dt ({@link StaticData#torpedoStep}).
  */

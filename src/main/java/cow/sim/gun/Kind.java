@@ -11,13 +11,13 @@ public enum Kind {
     BLOCKED,
     /** AP through the superstructure, or AP into a destroyer: 10 %. */
     OVERPEN,
-    /** Penetration: 33 % (AP bow/stern overmatch, deck, mid-section outside the citadel; HE with pen >= armour). */
+    /** Penetration: 33 % (AP bow/stern overmatch, deck, mid-section outside the citadel; HE with pen >= armor). */
     PEN,
     /** AP citadel: 100 %. */
     CITADEL,
     /** AP ricochet (or no overmatch at bow/stern): 0. */
     RICOCHET,
-    /** HE that does not penetrate the armour at the hit point: 0. */
+    /** HE that does not penetrate the armor at the hit point: 0. */
     SHATTER;
 
     /** True for the kinds that hit a ship (all but SPLASH and BLOCKED). */

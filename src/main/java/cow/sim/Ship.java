@@ -9,7 +9,7 @@ import cow.sim.gun.Turret;
 /**
  * Mutable ship state, updated in place.
  *
- * <p>Conventions: x east, y south (screen coordinates), display metres. The heading (hx, hy) is a unit
+ * <p>Conventions: x east, y south (screen coordinates), display meters. The heading (hx, hy) is a unit
  * vector; starboard (the ship's right) is (-hy, hx). Positive rudder, drift v and yaw rate r point to
  * starboard, which is clockwise on screen.
  *
@@ -41,11 +41,11 @@ public final class Ship {
     /** Gun data of the type (shells, dispersion, mounts). */
     public final GunShip gun;
 
-    /** Position of the hull-ellipse centre, metres. */
+    /** Position of the hull-ellipse center, meters. */
     public double x, y;
-    /** Heading, a unit vector (1e-6 precision after rounding; renormalised at the start of every turn). */
+    /** Heading, a unit vector (1e-6 precision after rounding; renormalized at the start of every turn). */
     public double hx, hy;
-    /** Speed along the heading (negative astern) and drift towards starboard, m/s. */
+    /** Speed along the heading (negative astern) and drift toward starboard, m/s. */
     public double u, v;
     /** Yaw rate, rad/s, positive = clockwise on screen. */
     public double r;
@@ -60,7 +60,7 @@ public final class Ship {
     public double hp;
     /** Ordered gear: -1 astern, 0 stop, 1..4 = 1/4, 1/2, 3/4, full. */
     public int gear;
-    /** Ordered rudder gear: -2 full port, -1 half port, 0 centre, 1 half starboard, 2 full starboard. */
+    /** Ordered rudder gear: -2 full port, -1 half port, 0 center, 1 half starboard, 2 full starboard. */
     public int rudderGear;
     public boolean alive = true;
 
@@ -197,7 +197,7 @@ public final class Ship {
      * </ol>
      * Rudder and engine power always take their new values, except that step 3 sets the power to 0. Step 1
      * tests the turn and the move together because a ship touching the wall that turns away while moving
-     * along it swings one end of the hull towards the wall, and only the move in the same sub-step makes up
+     * along it swings one end of the hull toward the wall, and only the move in the same sub-step makes up
      * for it. Step 2 lets a ship go ahead or astern along its heading while the turn is blocked; step 2b lets it
      * slide along the wall it is pressed against, which is what gets a ship out of a corner (bow against one
      * wall, stern against the other: astern slides it along the second wall, away from the first).
@@ -218,7 +218,7 @@ public final class Ship {
      * always gets free: a convex hull that touches a convex island moving one way cannot overlap it moving straight
      * back the other way.
      *
-     * @param side map side in metres
+     * @param side map side in meters
      */
     public void substep(double side) {
         substep(side, NO_ISLANDS);
@@ -231,7 +231,7 @@ public final class Ship {
         if (!alive) return;
         final MotionParams c = type.motion;
 
-        // 1. Rudder moves towards its gear position at a constant rate.
+        // 1. Rudder moves toward its gear position at a constant rate.
         double target = RUDDER_TARGET[rudderGear - MIN_RUDDER_GEAR];
         if (rudder < target) rudder = Math.min(rudder + c.rudderStep, target);
         else if (rudder > target) rudder = Math.max(rudder - c.rudderStep, target);
@@ -366,7 +366,7 @@ public final class Ship {
         return islands.length > 0 && Geo.hullOverlapsAnyIsland(px, py, ux, uy, type.hullA, type.hullB, islands);
     }
 
-    /** Move a towards zero by step, stopping at zero (rest friction). */
+    /** Move a toward zero by step, stopping at zero (rest friction). */
     static double towardZero(double a, double step) {
         if (a > step) return a - step;
         if (a < -step) return a + step;
@@ -386,7 +386,7 @@ public final class Ship {
         return Math.sqrt(type.hullA2 * uy * uy + type.hullB2 * ux * ux);
     }
 
-    /** True if the hull ellipse centred at (px, py) with heading (ux, uy) lies inside the square map. */
+    /** True if the hull ellipse centered at (px, py) with heading (ux, uy) lies inside the square map. */
     public boolean hullInside(double px, double py, double ux, double uy, double side) {
         double ex = extentX(ux, uy), ey = extentY(ux, uy);
         return px - ex >= 0 && px + ex <= side && py - ey >= 0 && py + ey <= side;
@@ -425,9 +425,9 @@ public final class Ship {
      * Push a hull that is outside the map back in, in steps of 0.01 m along each axis: with
      * n = sqrt(hx hx + hy hy), ex = max(extentX(hx, hy), extentX(hx / n, hy / n)) and ey the same, while
      * x - ex &lt; 0: x = round(x + 0.01, 2); while x + ex &gt; side: x = round(x - 0.01, 2); then y the same.
-     * The larger extent of the heading and of the renormalised heading (what {@link #beginTurn} makes of it) keeps
+     * The larger extent of the heading and of the renormalized heading (what {@link #beginTurn} makes of it) keeps
      * the printed state and the next turn's start inside. Rounding moves a hull touching the border by at most about
-     * 0.005 m and the renormalisation by about 0.0003 m. Also used after ships are pushed apart.
+     * 0.005 m and the renormalization by about 0.0003 m. Also used after ships are pushed apart.
      *
      * @return true if the ship moved
      */
@@ -442,7 +442,7 @@ public final class Ship {
         return x != x0 || y != y0;
     }
 
-    /** One unit of the printed position precision, metres. */
+    /** One unit of the printed position precision, meters. */
     private static final double POS_STEP = 0.01;
 
     /**

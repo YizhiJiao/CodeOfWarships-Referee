@@ -11,8 +11,8 @@ import java.util.function.DoubleUnaryOperator;
  * island, shell path against island, line of sight. Only + - * / and sqrt, comparisons, min and max, evaluated
  * left to right exactly as written in each method's comment, so players can reproduce every result bit for bit.
  *
- * <p>Conventions (as in {@link Ship}): x east, y south, display metres. A hull is the vertical elliptic cylinder
- * with centre (cx, cy), unit heading (hx, hy), semi-axes a (along the heading) and b (beam). Starboard is
+ * <p>Conventions (as in {@link Ship}): x east, y south, display meters. A hull is the vertical elliptic cylinder
+ * with center (cx, cy), unit heading (hx, hy), semi-axes a (along the heading) and b (beam). Starboard is
  * (-hy, hx).
  *
  * <p><b>Hull frame.</b> A point (px, py) seen from a hull: dx = px - cx, dy = py - cy,
@@ -35,7 +35,7 @@ public final class Geo {
 
     /** Returned by the hit tests when there is no hit. */
     public static final double NO_HIT = Double.POSITIVE_INFINITY;
-    /** Bounding-circle prefilters keep everything within the sum of the radii plus this margin (metres). */
+    /** Bounding-circle prefilters keep everything within the sum of the radii plus this margin (meters). */
     public static final double PREFILTER_MARGIN = 1.0;
 
     // ------------------------------------------------------------------ hull sample points (ship against ship)
@@ -104,7 +104,7 @@ public final class Geo {
      * y = cy + p * hy + q * hx (left to right), tested with {@link #insideHull} against B; then the same with
      * A and B exchanged. Symmetric in A and B and mirror-exact by construction.
      *
-     * <p>Accuracy (test class GeoAccuracy: one hull approaching the other along the line of centres, 3000 random
+     * <p>Accuracy (test class GeoAccuracy: one hull approaching the other along the line of centers, 3000 random
      * headings and directions per pair plus hill climbing on the worst): the overlap is seen at the latest after
      * the hulls have moved this far into each other past first contact (worst found / mean): BB-BB
      * 0.57 / 0.07 m, BB-CA 0.52 / 0.07, CA-CA 0.41 / 0.06, BB-DD 0.40 / 0.04,
@@ -112,7 +112,7 @@ public final class Geo {
      * this is far below the sub-step resolution. (32 samples would miss up to 2.0 m, 128 up to 0.12 m.) It never
      * fires 1 mm or more before contact (the samples lie on the ellipse to 0.3 mm).
      *
-     * <p>Prefilter: centres farther apart than a_A + a_B + 1 m never overlap.
+     * <p>Prefilter: centers farther apart than a_A + a_B + 1 m never overlap.
      */
     public static boolean hullsOverlap(double ax, double ay, double ahx, double ahy, double aa, double ab,
                                        double bx, double by, double bhx, double bhy, double ba, double bb) {
@@ -149,7 +149,7 @@ public final class Geo {
      * (A, B) of the transformed polygon meets the open unit disk ({@link #edgeMeetsUnitDisk}), or the origin is
      * strictly inside the transformed polygon: the edge values s = Ax * By - Ay * Bx are all &gt; 0 or all &lt; 0.
      *
-     * <p>Prefilter: an island whose bounding circle is farther than a + radius + 1 m from the hull centre.
+     * <p>Prefilter: an island whose bounding circle is farther than a + radius + 1 m from the hull center.
      */
     public static boolean hullOverlapsIsland(double cx, double cy, double hx, double hy, double a, double b, Island isl) {
         double ox = cx - isl.cx, oy = cy - isl.cy, rr = a + isl.radius + PREFILTER_MARGIN;
@@ -395,14 +395,14 @@ public final class Geo {
     // ------------------------------------------------------------------ end-of-turn push-out
 
     /**
-     * The end-of-turn push-outs keep this clearance (metres): the hull grown by it on both semi-axes must be free.
+     * The end-of-turn push-outs keep this clearance (meters): the hull grown by it on both semi-axes must be free.
      * Rounding at the end of a turn moves a hull by up to about 7 mm (position 0.005 m per axis, heading 5e-7),
      * so a ship stopped against an island or another hull can start the next turn overlapping it; every move would
      * then be refused and the ship would stay stopped for ever (u = 0, the rudder cannot turn it), the same lock
      * as the wall corner. The push-outs run after the rounding and leave at least about 1 cm of water.
      */
     public static final double PUSH_CLEARANCE = 0.02;
-    /** One push step: the printed position precision, metres. */
+    /** One push step: the printed position precision, meters. */
     public static final double PUSH_STEP = 0.01;
     /** Safety bound on the push iterations, including extended contact in a corner. */
     public static final int PUSH_MAX_STEPS = 1000;
@@ -414,7 +414,7 @@ public final class Geo {
 
     /**
      * Move a hull off the islands (after a sub-step's contacts and at the end of the turn, after rounding). While the hull grown by {@link #PUSH_CLEARANCE}
-     * overlaps an island at its rounded heading (hx, hy) or at that heading renormalised (as the next turn's
+     * overlaps an island at its rounded heading (hx, hy) or at that heading renormalized (as the next turn's
      * beginTurn will make it), add one {@link #PUSH_STEP} along the unit push direction w to an unrounded offset
      * (ox = ox + wx * 0.01, oy = oy + wy * 0.01, starting at 0) and set x = Num.round(x0 + ox, 2),
      * y = Num.round(y0 + oy, 2) from the starting position (x0, y0). (Rounding each step separately would drop a
@@ -423,10 +423,10 @@ public final class Geo {
      * <p>Direction: in the frame of the grown hull (rounded heading) the hull is the unit disk; the island
      * polygon's nearest point to the origin (vertex or edge foot, {@link #nearestFeature}) gives the separating
      * direction v = origin - nearest point in that frame. On the map the hull moves along the gradient of that
-     * frame distance: gx = vX / ga, gy = vY / gb, w = (gx hx - gy hy, gx hy + gy hx), normalised (ga, gb the grown
-     * semi-axes). If the hull centre (x, y) is strictly inside the island ({@link #insideIsland}) the nearest point
-     * lies ahead, not behind: gx = 0 - gx, gy = 0 - gy (the hull leaves by the nearest edge). If w is still zero (centre exactly on a vertex) w = (x - cx, y - cy), from the island's
-     * bounding-box centre ({@link Island#cx}); if that is zero too, stop. Islands are 1 km apart, so at most one is
+     * frame distance: gx = vX / ga, gy = vY / gb, w = (gx hx - gy hy, gx hy + gy hx), normalized (ga, gb the grown
+     * semi-axes). If the hull center (x, y) is strictly inside the island ({@link #insideIsland}) the nearest point
+     * lies ahead, not behind: gx = 0 - gx, gy = 0 - gy (the hull leaves by the nearest edge). If w is still zero (center exactly on a vertex) w = (x - cx, y - cy), from the island's
+     * bounding-box center ({@link Island#cx}); if that is zero too, stop. Islands are 1 km apart, so at most one is
      * involved. At most {@link #ISLAND_PUSH_MAX_STEPS} steps (always clear before). Mirror-exact.
      *
      * <p>Called by Game.separateHulls after the contacts of a sub-step and at the end of the turn (after rounding).
@@ -480,8 +480,8 @@ public final class Geo {
     }
 
     /**
-     * Direction from the island's nearest boundary point to the hull centre, in the hull frame (unit disk), written
-     * to out (not normalised). Per transformed edge (A, B), e = B - A: if A.e &gt;= 0 the nearest point is A (direction
+     * Direction from the island's nearest boundary point to the hull center, in the hull frame (unit disk), written
+     * to out (not normalized). Per transformed edge (A, B), e = B - A: if A.e &gt;= 0 the nearest point is A (direction
      * -A), else if B.e &lt;= 0 it is B (direction -B), else the edge foot at squared distance
      * c^2 / e.e with c = Ax By - Ay Bx, direction (-ey, ex) if c &gt; 0 and (ey, -ex) otherwise. The smallest squared
      * distance wins (first edge on exact ties). Exactly symmetric in A and B.
@@ -535,9 +535,9 @@ public final class Geo {
      * The pushed ships' positions are rounded to 0.01 m. Repeats, with all
      * ships updated together from the same snapshot: for each ship i afloat ({@link Ship#afloat}: alive, hp &gt; 0), w_i = sum of unit vectors
      * (c_i - c_j) / |c_i - c_j| over the ships j afloat whose hull, grown by {@link #PUSH_CLEARANCE}, overlaps
-     * i's ({@link #hullsOverlap} at both rounded headings, or at both renormalised headings); then every ship with
+     * i's ({@link #hullsOverlap} at both rounded headings, or at both renormalized headings); then every ship with
      * w_i != 0 adds {@link #PUSH_STEP} * w_i / max(1, |w_i|) to its unrounded offset (ox_i, oy_i) (a full step
-     * for one neighbour, less for a ship squeezed between neighbours pushing opposite ways) and is placed at
+     * for one neighbor, less for a ship squeezed between neighbors pushing opposite ways) and is placed at
      * Num.round(x0_i + ox_i, 2), Num.round(y0_i + oy_i, 2) from its position (x0_i, y0_i) at the call. Stops
      * when no grown hulls overlap.
      *
@@ -553,7 +553,7 @@ public final class Geo {
             x0[i] = ships[i].x;
             y0[i] = ships[i].y;
         }
-        // Evaluate each unordered pair once. Each hull still receives its neighbours
+        // Evaluate each unordered pair once. Each hull still receives its neighbors
         // in ascending index order, allies before opponents, from the same poses.
         long[] masks = null;
         for (int round = 0; round < PUSH_MAX_STEPS; round++) {

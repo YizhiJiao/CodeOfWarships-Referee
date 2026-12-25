@@ -24,7 +24,7 @@ function fleetBrush (ctx) {
   return { face, edge, band }
 }
 
-/** Small map symbol, 100 × 22, centred at the origin, 0 degrees points right. */
+/** Small map symbol, 100 × 22, centered at the origin, 0 degrees points right. */
 export function drawHull (ctx, type, color) {
   ctx.save()
   const { face, edge, band } = fleetBrush(ctx)

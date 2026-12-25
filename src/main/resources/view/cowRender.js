@@ -61,8 +61,8 @@ function meter(c,x,y,w,h,p,col) {
   for(let i=1;i<10;i++)box(c,x+w*i/10,y,2,h,'#0a1a2777')
 }
 
-// Replay speeds are scaled map metres per second. V2 rounds full speed
-// to 264 / 288 metres per three-second turn (33 / 36 displayed knots).
+// Replay speeds are scaled map meters per second. V2 rounds full speed
+// to 264 / 288 meters per three-second turn (33 / 36 displayed knots).
 export function formatSpeed(g,speed) {
   const kt=speed/(g.variant==='V2'?8/3:2.6854)
   return (Math.abs(kt)<.05?0:kt).toFixed(1)+' kt'
@@ -117,7 +117,7 @@ function surfaces(c,g) {
   renderCache.set(g,cache);return cache
 }
 
-// Tint the detailed roster artwork once per class and colour. Cut the hull
+// Tint the detailed roster artwork once per class and color. Cut the hull
 // horizontally in screen space so both sides read from left to right.
 const paints=new WeakMap()
 function paintSet(src){

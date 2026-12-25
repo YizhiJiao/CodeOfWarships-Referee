@@ -10,7 +10,7 @@ package cow.sim.gun;
  * <pre>
  *   ex = Px - Ox;  ey = Py - Oy;  dist = sqrt(ex * ex + ey * ey)       (dist &gt; 0 required)
  *   fx = ex / dist;  fy = ey / dist                                     direction of flight
- *   dist &lt;= maxRange: range = dist, centre C = P
+ *   dist &lt;= maxRange: range = dist, center C = P
  *   dist &gt;  maxRange: range = maxRange, Cx = Ox + fx * maxRange, Cy = Oy + fy * maxRange
  *   row = table.lookup(range)                       flight time, tan(launch), tan(fall) T, c, AP penetration
  *   H = dispersion.horizontal(range);  V = dispersion.vertical(range)
@@ -20,7 +20,7 @@ package cow.sim.gun;
  *
  * <p><b>Samples</b>: sample i (u, v) is the ray through
  * C + u H e_u + v V e_v, with e_u = (-fy, fx, 0) the horizontal axis to the right of the line of fire and e_v the
- * upward axis of the plane perpendicular to the trajectory, travelling along (fx, fy, -T). It reaches the water at
+ * upward axis of the plane perpendicular to the trajectory, traveling along (fx, fy, -T). It reaches the water at
  * <pre>
  *   du = u * H;  dv = v * vWater
  *   Wx = Cx - du * fy + dv * fx;   Wy = Cy + du * fx + dv * fy      (left to right)
@@ -53,10 +53,10 @@ public final class Salvo {
     public final double originX, originY, aimX, aimY;
     /** Unit horizontal direction of flight. */
     public final double fx, fy;
-    /** Horizontal distance from the gun to the landing centre (capped at the max range). */
+    /** Horizontal distance from the gun to the landing center (capped at the max range). */
     public final double range;
-    /** Landing centre: the fire point, or the max range on its bearing. */
-    public final double centreX, centreY;
+    /** Landing center: the fire point, or the max range on its bearing. */
+    public final double centerX, centerY;
     /** Interpolated ballistic row at {@link #range}. */
     public final BallisticTable.Lookup lookup;
     /** Dispersion semi-axes H, V and V / sin(fall), m. */
@@ -84,12 +84,12 @@ public final class Salvo {
         double max = shell.table().maxRange();
         if (dist <= max) {
             range = dist;
-            centreX = aimX;
-            centreY = aimY;
+            centerX = aimX;
+            centerY = aimY;
         } else {
             range = max;
-            centreX = originX + fx * max;
-            centreY = originY + fy * max;
+            centerX = originX + fx * max;
+            centerY = originY + fy * max;
         }
         lookup = shell.table().lookup(range);
         h = dispersion.horizontal(range);
@@ -111,13 +111,13 @@ public final class Salvo {
     /** Water point of sample i, x. */
     public double waterX(int i) {
         double du = dispersion.u(i) * h, dv = dispersion.v(i) * vWater;
-        return centreX - du * fy + dv * fx;
+        return centerX - du * fy + dv * fx;
     }
 
     /** Water point of sample i, y. */
     public double waterY(int i) {
         double du = dispersion.u(i) * h, dv = dispersion.v(i) * vWater;
-        return centreY + du * fx + dv * fy;
+        return centerY + du * fx + dv * fy;
     }
 
     /**

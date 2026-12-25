@@ -15,11 +15,11 @@ import java.util.regex.Pattern;
  * <pre>
  *   &lt;gear&gt; &lt;rudder&gt; [action]...
  *   gear -1..4 (astern, stop, 1/4, 1/2, 3/4, full), rudder -2..2 (full port .. full starboard)
- *   AIM t x y        turret t (0..2) traverses towards (x, y) during the turn
- *   FIRE t x y       turret t fires at (x, y) at the start of the turn if it can, then traverses towards it
+ *   AIM t x y        turret t (0..2) traverses toward (x, y) during the turn
+ *   FIRE t x y       turret t fires at (x, y) at the start of the turn if it can, then traverses toward it
  *   AMMO t AP|HE     shell type of turret t's next salvo (league 2+)
- *   TAIM l x y       torpedo launcher l (0..1) traverses towards (x, y)
- *   TORP l x y s     launcher l fires its tubes towards (x, y) with spread s (6 or 20 degrees), then traverses
+ *   TAIM l x y       torpedo launcher l (0..1) traverses toward (x, y)
+ *   TORP l x y s     launcher l fires its tubes toward (x, y) with spread s (6 or 20 degrees), then traverses
  *   DCP | HEAL | HYDRO  start a consumable
  *   MSG text         the rest of the line: a message shown in the viewer (cut to {@value #MESSAGE_MAX} characters)
  * </pre>
@@ -86,12 +86,12 @@ public final class Command {
 
     // ------------------------------------------------------------------ builders (tests and Java bots); each returns a copy
 
-    /** Turret t traverses towards (x, y) (rounded to 0.01 m). */
+    /** Turret t traverses toward (x, y) (rounded to 0.01 m). */
     public Command aim(int t, double x, double y) {
         return turret(t, AIM, x, y);
     }
 
-    /** Turret t fires at (x, y) (rounded to 0.01 m) at the start of the turn if it can, and traverses towards it. */
+    /** Turret t fires at (x, y) (rounded to 0.01 m) at the start of the turn if it can, and traverses toward it. */
     public Command fire(int t, double x, double y) {
         return turret(t, FIRE, x, y);
     }
